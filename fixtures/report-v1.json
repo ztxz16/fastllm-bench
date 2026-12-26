@@ -1,0 +1,89 @@
+{
+  "schema": "fastllm.bench.v1",
+  "site": "https://fastllm.com.cn",
+  "date": "2026-03-01",
+  "self_reported": true,
+  "weights": "catalog",
+  "workload": "builtin-128-v1",
+  "temperature": 0,
+  "streams": 1,
+  "model": "Muse Glimmer 30B · FP8 Block",
+  "engine": "fastmuse",
+  "quant": "FP8 Block",
+  "revision": "ec2779cf85fc969542ae09490b377224355573cb",
+  "hub": "0.1.0",
+  "os": "linux",
+  "ram_mib": 65536,
+  "gpus": [
+    {
+      "name": "Test GPU",
+      "driver": "580",
+      "sm": 120,
+      "mib": 32768
+    }
+  ],
+  "config": {
+    "gpu_budget_mib": null,
+    "context": 8192,
+    "slots": 2,
+    "speculative": "dflash2",
+    "draft": 7,
+    "mode": "gpu",
+    "precision": "fp8",
+    "kv": "bf16",
+    "memory": "strict",
+    "prefix": true,
+    "chunk": 4096,
+    "parallel": "single"
+  },
+  "command": null,
+  "share_code": "FLH2-ntS4c79Q9BxkLvRzzByZJfDJQWKvBiM9nrTF5xrh7fpLRkeTC7cbMeAbL2E7RkRE9",
+  "rounds": [
+    {
+      "prompt": 815,
+      "cached": 0,
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 5010000,
+      "ttft": 10,
+      "decode": 20,
+      "prefill": 81500
+    },
+    {
+      "prompt": 815,
+      "cached": 815,
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 1210000,
+      "ttft": 10,
+      "decode": 83.33333333333333,
+      "prefill": null
+    },
+    {
+      "prompt": 815,
+      "cached": 815,
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 910000,
+      "ttft": 10,
+      "decode": 111.11111111111111,
+      "prefill": null
+    },
+    {
+      "prompt": 815,
+      "cached": 815,
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 1010000,
+      "ttft": 10,
+      "decode": 100,
+      "prefill": null
+    }
+  ],
+  "median": {
+    "ttft": 10,
+    "decode": 100,
+    "prefill": null,
+    "hit": 1
+  }
+}

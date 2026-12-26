@@ -1,0 +1,22 @@
+{
+  "name": "fastllm-bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:site": "npm run build && node tools/site.mjs",
+    "test": "npm run build:site && node --test test/*.test.mjs",
+    "sync": "npm run build && node tools/sync.mjs"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

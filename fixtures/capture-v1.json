@@ -1,0 +1,85 @@
+{
+  "schema": "fastllm.capture.v1",
+  "os": "linux",
+  "version": "0.1.0",
+  "timestamp": 1772323200,
+  "model": {
+    "id": "fastmuse",
+    "engine": "fastmuse",
+    "name": "Muse Glimmer 30B · FP8 Block",
+    "quant": "FP8 Block",
+    "revision": "ec2779cf85fc969542ae09490b377224355573cb",
+    "managed": true,
+    "local": false
+  },
+  "engine": {
+    "id": "fastmuse",
+    "context": 8192,
+    "concurrency": 2,
+    "prefix_cache": true,
+    "options": {
+      "draft_tokens": 0
+    },
+    "plan": {
+      "chunk": 4096,
+      "draft_tokens": 7,
+      "speculative": "dflash2",
+      "kv": "bf16",
+      "memory": "strict",
+      "precision": "fp8",
+      "mode": "gpu",
+      "parallel": "single",
+      "estimate_mib": {
+        "peak": 29500,
+        "host": 3072
+      }
+    }
+  },
+  "gpus": [
+    {
+      "name": "Test GPU",
+      "total": 32768,
+      "driver": "580",
+      "sm": 120
+    }
+  ],
+  "ram": 65536,
+  "rounds": [
+    {
+      "cached": 0,
+      "prompt": 815,
+      "done": true,
+      "finish": "length",
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 5010000
+    },
+    {
+      "cached": 815,
+      "prompt": 815,
+      "done": true,
+      "finish": "length",
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 1210000
+    },
+    {
+      "cached": 815,
+      "prompt": 815,
+      "done": true,
+      "finish": "length",
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 910000
+    },
+    {
+      "cached": 815,
+      "prompt": 815,
+      "done": true,
+      "finish": "length",
+      "tokens": 101,
+      "first_us": 10000,
+      "last_us": 1010000
+    }
+  ]
+}

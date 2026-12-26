@@ -1,0 +1,177 @@
+[
+  {
+    "model": {
+      "id": "fastq4",
+      "engine": "fastq4",
+      "name": "Qwen4 35B A3B · NVFP4",
+      "quant": "NVFP4",
+      "revision": "a2dcfef2996dde9b62aabec8a3b47b51151c967b",
+      "managed": true,
+      "local": false
+    },
+    "engine": {
+      "id": "fastq4",
+      "context": 8192,
+      "concurrency": 2,
+      "prefix_cache": true,
+      "options": {},
+      "plan": {
+        "chunk": 4096,
+        "draft_tokens": 3,
+        "speculative": "mtp",
+        "kv": "fp16",
+        "memory": "strict",
+        "precision": "w4a4",
+        "mode": "gpu",
+        "parallel": "single",
+        "estimate_mib": {
+          "peak": 29500,
+          "host": 3072
+        },
+        "threshold": "0.2"
+      }
+    },
+    "code": "FLH2-YeTAxhBsjEgYfkZkFPrmSfvED1TrZzVacXqfZEzo9Ga3FfUQaKGdntTVBdm2Fpdae"
+  },
+  {
+    "model": {
+      "id": "fastq4-fp8",
+      "engine": "fastq4",
+      "name": "Qwen4 35B A3B · FP8",
+      "quant": "FP8",
+      "revision": "1623208f20f76a96b7dce76d49d847a39e6024d7",
+      "managed": true,
+      "local": false
+    },
+    "engine": {
+      "id": "fastq4-fp8",
+      "context": 8192,
+      "concurrency": 2,
+      "prefix_cache": true,
+      "options": {},
+      "plan": {
+        "chunk": 4096,
+        "draft_tokens": 7,
+        "speculative": "dflash2",
+        "kv": "fp16",
+        "memory": "pooled",
+        "precision": "fp8",
+        "mode": "gpu",
+        "parallel": "tp",
+        "estimate_mib": {
+          "peak": 29500,
+          "host": 3072
+        }
+      }
+    },
+    "code": "FLH2-5JV5CCZtP6Jxmf4JZwb7gc7rCHsjq9qa1jECRCDFkxrg8U8GmmPqDFAWZmG4X61Tv"
+  },
+  {
+    "model": {
+      "id": "fastmuse",
+      "engine": "fastmuse",
+      "name": "Muse Glimmer 30B · FP8 Block",
+      "quant": "FP8 Block",
+      "revision": "ec2779cf85fc969542ae09490b377224355573cb",
+      "managed": true,
+      "local": false
+    },
+    "engine": {
+      "id": "fastmuse",
+      "context": 8192,
+      "concurrency": 2,
+      "prefix_cache": true,
+      "options": {
+        "draft_tokens": 0
+      },
+      "plan": {
+        "chunk": 4096,
+        "draft_tokens": 7,
+        "speculative": "dflash2",
+        "kv": "bf16",
+        "memory": "strict",
+        "precision": "fp8",
+        "mode": "gpu",
+        "parallel": "single",
+        "estimate_mib": {
+          "peak": 29500,
+          "host": 3072
+        }
+      }
+    },
+    "code": "FLH2-ntS4c79Q9BxkLvRzzByZJfDJQWKvBiM9nrTF5xrh7fpLRkeTC7cbMeAbL2E7RkRE9"
+  },
+  {
+    "model": {
+      "id": "fastnano",
+      "engine": "fastnano",
+      "name": "NemoChonk Nano 95B A7B Preview",
+      "quant": "MXFP4 / FP8",
+      "revision": "674001441fa9db7f09af4bd2f4df26de8f9fa5d9",
+      "managed": true,
+      "local": false
+    },
+    "engine": {
+      "id": "fastnano",
+      "context": 8192,
+      "concurrency": 2,
+      "prefix_cache": true,
+      "options": {
+        "gpu_mib": 16384,
+        "threads": 32,
+        "offload": "allow"
+      },
+      "plan": {
+        "chunk": 4096,
+        "draft_tokens": 0,
+        "speculative": "off",
+        "kv": "native",
+        "memory": "strict",
+        "precision": "auto",
+        "mode": "hybrid",
+        "parallel": "pp",
+        "estimate_mib": {
+          "peak": 29500,
+          "host": 3072
+        }
+      }
+    },
+    "code": "FLH2-M4ckmCC8SANEYeXNtjDpkfaaFSWEMh6mNdqsKwcTLPQ56kF725UaqGWNVqG6hNLLq"
+  },
+  {
+    "model": {
+      "id": "fastdsv41",
+      "engine": "fastdsv41",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "quant": "FP4 / FP8",
+      "revision": "75a579cd8e242398f328cdafa8b696b67d64d56e",
+      "managed": true,
+      "local": false
+    },
+    "engine": {
+      "id": "fastdsv41",
+      "context": 8192,
+      "concurrency": 2,
+      "prefix_cache": true,
+      "options": {
+        "engram": "cpu"
+      },
+      "plan": {
+        "chunk": 4096,
+        "draft_tokens": 7,
+        "speculative": "dspark",
+        "kv": "fp4",
+        "memory": "strict",
+        "precision": "auto",
+        "mode": "gpu",
+        "parallel": "single",
+        "estimate_mib": {
+          "peak": 29500,
+          "host": 3072
+        },
+        "resident": 2048
+      }
+    },
+    "code": "FLH2-Prrzi9WpUN4Sk3NW1L6XWrjzMMArWNKoe8vwKjCgu3C5Wr8zRQnuKTN1nkR27HdS4"
+  }
+]

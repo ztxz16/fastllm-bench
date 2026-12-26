@@ -1,0 +1,42 @@
+# FastLLM Bench
+
+FastLLM 的测速报告、启动配置码和离线对比工具。可在没有 GPU 和 Hub 源码的机器上构建。测速请求由 FastLLM Hub 发往用户选择的推理节点。
+
+## 使用
+
+在 Hub 仪表盘选择「四轮测速出图」，导出 JSON。也可在模型运行时采集命令行报告。
+
+```sh
+fastllm-hub --connect 8000 bench card --json > result.json
+```
+
+在离线页面选择一份或多份报告，即可比较各轮数据、复制分享码以及下载图片、Markdown、JSON 或 CSV。每份报告最多 64 KiB，单页最多载入 64 份。页面关闭后不保留报告。将配置码或扫码链接粘贴到 Hub 的「模型库 → 导入分享码」，核对当前推理节点的资源、版本和所需下载量后再确认启动。
+
+## 构建
+
+使用 Node.js 24 和 npm。生成的 `.local/site/index.html` 可直接离线打开，也可作为 [fastllm.com.cn/bench/](https://fastllm.com.cn/bench/) 的静态首页。旧二维码依赖原路径与 URL 片段。
+
+```sh
+npm ci
+npm test
+npm run build:site
+```
+
+- `core/` 维护[数据协议与计量规则](spec/FORMATS.md)、启动配置编解码及导入校验。
+- `render/` 提供中英文分享图、二维码和 Markdown。二维码依赖 qrcode-generator，许可随页面和模块保留。
+- `site/` 生成离线 HTML。浏览器只解析本地文件和链接片段，不上传数据。
+- `fixtures/` 仅包含用于检查历史协议的合成样例。样例中的速度和设备均不能作为性能依据。
+- [GPU Shift 01](examples/gpu-shift/README.md) 是独立的编程助手练习，初始实现故意保留两处失败用例，不参与推理性能评估。
+
+## 更新使用方
+
+在干净的已提交版本中运行同步命令。第二个参数填写对应项目的实际目录。追加 `--check` 可只读核对文件。
+
+```sh
+npm run sync -- hub ../fastllm-hub
+npm run sync -- acceptance ../fastllm-acceptance
+npm run sync -- hub ../fastllm-hub --check
+npm run sync -- acceptance ../fastllm-acceptance --check
+```
+
+Hub 使用报告生成、配置码和展示模块。验收程序只使用指标计算。使用方的 `vendor/fastllm-bench/package.json` 记录来源提交和每个文件的 SHA-256 摘要。检查变更后，随对应项目提交生成文件。常规编译和离线运行不需要访问本仓库。

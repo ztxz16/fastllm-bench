@@ -1,0 +1,9 @@
+/node_modules/
+/dist/
+/.local/
+*.tsbuildinfo
+*.log
+*.key
+*.seed
+*.token
+.env*
