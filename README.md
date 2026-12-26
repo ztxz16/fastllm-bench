@@ -23,6 +23,7 @@ npm run build:site
 ```
 
 - `core/` 维护[数据协议与计量规则](spec/FORMATS.md)、启动配置编解码及导入校验。
+- `native/` 提供固定提示词与单轮速率计算，使用 Rust 标准库。同步到 Hub 时从同一份负载定义生成轮数、温度和输出上限。命令行使用时无需 Node.js。
 - `render/` 提供中英文分享图、二维码和 Markdown。二维码依赖 qrcode-generator，许可随页面和模块保留。
 - `site/` 生成离线 HTML。浏览器只解析本地文件和链接片段，不上传数据。
 - `fixtures/` 仅包含用于检查历史协议的合成样例。样例中的速度和设备均不能作为性能依据。
