@@ -1,46 +1,8 @@
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { aggregate, catalog, configKey, fromReport, runKey, search } from '../dist/core/catalog.js'
-import { parseShare } from '../dist/core/share.js'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { aggregate, catalog, fromReport, search } from '../dist/core/catalog.js'
+import { read, load, store } from './database.mjs'
 
-const id = (s) => createHash('sha256').update(s).digest('hex').slice(0, 24)
-const read = (path) => JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''))
-const json = (x) => JSON.stringify(x, null, 2) + '\n'
-const root = 'database'
-const files = (dir) =>
-  existsSync(dir)
-    ? readdirSync(dir)
-        .filter((n) => n.endsWith('.json'))
-        .sort()
-    : []
-const directory = (s) => join(root, s.id, id(configKey(s)))
-const config = ({ id, revision, mode, draft, options }) => ({ id, revision, mode, draft, options })
-const row = (r) => join(directory(parseShare(r.code)), id(runKey(r)) + '.json')
-const records = []
-if (existsSync(root))
-  for (const model of readdirSync(root).sort()) {
-    if (model.endsWith('.md')) continue
-    for (const key of readdirSync(join(root, model)).sort()) {
-      const dir = join(root, model, key)
-      const paths = files(dir).filter((n) => n !== 'config.json')
-      if (!paths.length) throw Error('Empty configuration ' + dir)
-      for (const path of paths) {
-        const src = join(dir, path)
-        const data = read(src)
-        const [r] = catalog([data]).runs
-        if (
-          r.origin === 'local' ||
-          row(r) !== src ||
-          json(data) !== json(r) ||
-          json(read(join(dir, 'config.json'))) !== json(config(parseShare(r.code)))
-        )
-          throw Error('Noncanonical or inconsistent record ' + src)
-        records.push(r)
-      }
-    }
-  }
-
+const records = load()
 const [cmd = 'build', ...args] = process.argv.slice(2)
 if (cmd === 'add') {
   const field = (flag) => args.find((a) => a.startsWith(flag + '='))?.slice(flag.length + 1)
@@ -60,11 +22,7 @@ if (cmd === 'add') {
   })
   const all = catalog([...records, ...added])
   for (const r of all.runs.slice(records.length)) {
-    const file = row(r)
-    mkdirSync(dirname(file), { recursive: true })
-    const meta = join(dirname(file), 'config.json')
-    if (!existsSync(meta)) writeFileSync(meta, json(config(parseShare(r.code))), { flag: 'wx' })
-    writeFileSync(file, json(r), { flag: 'wx' })
+    store(r)
   }
   console.log('Added', all.runs.length - records.length, 'of', inputs.length, 'runs')
   records.splice(0, records.length, ...all.runs)

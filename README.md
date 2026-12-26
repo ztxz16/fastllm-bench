@@ -24,6 +24,10 @@ npm run catalog -- find "RTX PRO 5000"
 npm run build:site
 ```
 
+## 社区服务
+
+Hub 可以单独更新配置库、在复现后对照四轮测速结果，并由用户预览后主动投稿。签名、投稿复核和部署流程见[社区服务指南](spec/COMMUNITY.md)。独立离线页面继续支持离线导入，不连接服务。
+
 ## 构建
 
 使用 Node.js 24 和 npm。生成的 `.local/site/index.html` 可直接离线打开，也可作为 [fastllm.com.cn/bench/](https://fastllm.com.cn/bench/) 的静态首页。旧二维码依赖原路径与 URL 片段。

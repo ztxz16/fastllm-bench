@@ -14,7 +14,7 @@ import { shareBase } from '../core/share.js'
 
 type Options = {
   node?: GPU[]
-  use?: (code: string) => void
+  use?: (code: string, entry: Entry) => void
   availability?: (entry: Entry) => { issue?: string; note?: string }
 }
 
@@ -260,7 +260,12 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
       }
       const bottom = el('div', '', 'fb-line')
       const r = e.samples[0].run
-      const source = r.origin === 'acceptance' ? '验收实测' : r.origin === 'local' ? '本地导入' : 'Hub 自测'
+      const source = {
+        acceptance: '验收实测',
+        local: '本地导入',
+        community: '社区投稿 · 已审核',
+        capture: 'Hub 自测',
+      }[r.origin]
       const sourceText =
         source +
         ' · ' +
@@ -340,7 +345,7 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
       actions.append(action('复制配置码', () => copy(s.code)))
       if (opts.use)
         actions.append(
-          action(e.availability?.issue ? '检查方案' : '使用配置', () => opts.use!(s.code), 'fb-primary'),
+          action(e.availability?.issue ? '检查方案' : '使用配置', () => opts.use!(s.code, e), 'fb-primary'),
         )
       else actions.append(action('复制复现链接', () => copy(shareBase + s.code), 'fb-primary'))
       bottom.append(el('span', sourceText), actions)
@@ -374,6 +379,13 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
   choices()
   render()
   return {
+    update(next: Catalog) {
+      saved = catalog([...next.runs, ...saved.runs.filter((r) => r.origin === 'local')])
+      entries = aggregate(saved)
+      choices()
+      if (!search(entries, { exact: true }, node).length) exactOnly = false
+      refresh()
+    },
     hardware(gpus: GPU[], availability?: Options['availability']) {
       const hadNode = node.length > 0
       node = gpus

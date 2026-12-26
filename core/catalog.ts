@@ -7,7 +7,7 @@ export type Run = {
   code: string
   date: string
   gpus: GPU[]
-  origin: 'capture' | 'acceptance' | 'local'
+  origin: 'capture' | 'acceptance' | 'community' | 'local'
   engineBuild: string | null
   runtime: string | null
   hub: string | null
@@ -108,14 +108,14 @@ function check(r: Run, local: boolean): Run {
   )
     throw Error('配置或硬件记录无效')
   const rows = r.timings.map(unpack)
-  if (!local && !['capture', 'acceptance', 'local'].includes(r.origin)) throw Error('来源无效')
+  if (!local && !['capture', 'acceptance', 'community', 'local'].includes(r.origin)) throw Error('来源无效')
   if (rows.some((v) => v.prompt + v.tokens > s.options.context!)) throw Error('实测长度超出上下文')
   summarizeBench(rows)
   return {
     code: s.code,
     date: r.date,
     gpus: r.gpus.map(device),
-    origin: local || r.origin === 'local' ? 'local' : r.origin === 'acceptance' ? 'acceptance' : 'capture',
+    origin: local ? 'local' : r.origin,
     engineBuild: clean(r.engineBuild),
     runtime: clean(r.runtime),
     hub: clean(r.hub),

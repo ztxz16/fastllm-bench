@@ -23,6 +23,8 @@ const files =
           'core/report',
           'core/import',
           'core/catalog',
+          'core/community',
+          'core/online',
           'render/text',
           'render/canvas',
           'render/library',
