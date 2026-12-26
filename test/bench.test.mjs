@@ -54,6 +54,19 @@ test('ignore imported commands, author claims, unknown fields and precomputed sc
   assert.equal(parseReport({ ...capture, gpus: [null] }).gpus[0].mib, null)
 })
 
+test('legacy CLI local weights with empty revision never claim a known checkpoint', () => {
+  const c = structuredClone(capture)
+  Object.assign(c.model, { local: true, managed: false, revision: '', name: 'private' })
+  const card = parseReport(c)
+  assert.equal(card.revision, null)
+  assert.equal(card.weights, 'local')
+  assert.equal(parseShare(card.share_code).revision, null)
+  assert.equal(card.model, 'Muse Glimmer 30B')
+  assert.deepEqual(parseReport(card), card)
+  delete c.engine.options.draft_tokens
+  assert.equal(parseReport(c).share_code, null)
+})
+
 test('reject config contradictions, invalid workload and inconsistent measurements', () => {
   const bad = [
     { ...report, schema: 'unknown' },

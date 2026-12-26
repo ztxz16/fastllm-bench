@@ -52,7 +52,10 @@ function validate(source: Source, stamp: string) {
     !m.quant ||
     typeof m.engine !== 'string' ||
     !m.engine ||
-    (m.revision != null && (typeof m.revision !== 'string' || !/^[a-f0-9]{40}$/.test(m.revision)))
+    // Earlier CLI captures use the empty string when local weights are unversioned.
+    (m.revision != null &&
+      m.revision !== '' &&
+      (typeof m.revision !== 'string' || !/^[a-f0-9]{40}$/.test(m.revision)))
   )
     throw Error('报告字段无效。')
 }
