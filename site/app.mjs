@@ -9,6 +9,7 @@ let en = false,
 const all = []
 const t = (zh, us) => (en ? us : zh)
 const copy = {
+  library: ['社区配置 ↗', 'Community setups ↗'],
   h: ['你的显卡，跑得有多快？', 'How fast is your GPU?'],
   lead: [
     '用同一段输入测速，生成一张可以复现的速度图。',

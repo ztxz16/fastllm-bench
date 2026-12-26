@@ -8,9 +8,10 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "build:site": "npm run build && node tools/site.mjs",
+    "catalog": "npm run build && node tools/catalog.mjs",
+    "build:site": "npm run catalog && node tools/site.mjs",
     "test": "npm run build:site && node --test test/*.test.mjs",
-    "sync": "npm run build && node tools/sync.mjs"
+    "sync": "npm run catalog && node tools/sync.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4"

@@ -9,20 +9,26 @@ const data = Object.fromEntries(
     readFileSync('examples/gpu-shift/' + f, 'utf8'),
   ]),
 )
-const { output } = await build({
-  configFile: false,
-  logLevel: 'error',
-  define: { CHALLENGE: JSON.stringify(data) },
-  build: {
-    write: false,
-    target: 'es2022',
-    rollupOptions: { input: 'site/app.mjs', output: { format: 'iife' } },
-  },
+async function page(name, target, define) {
+  const { output } = await build({
+    configFile: false,
+    logLevel: 'error',
+    define,
+    build: {
+      write: false,
+      target: 'es2022',
+      rollupOptions: { input: 'site/' + name + '.mjs', output: { format: 'iife' } },
+    },
+  })
+  if (output.length !== 1) throw Error('Expected a standalone script')
+  const html = readFileSync(name === 'app' ? 'site/index.html' : 'site/configs.html', 'utf8')
+    .replace('/* STYLE */', () => readFileSync('render/library.css', 'utf8'))
+    .replace('/* APP */', () => output[0].code.replace(/<\/script/gi, '<\\/script'))
+  mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, html)
+  console.log(target)
+}
+await page('app', out, { CHALLENGE: JSON.stringify(data) })
+await page('configs', resolve(dirname(out), 'configs/index.html'), {
+  INDEX: readFileSync('.local/catalog/index.json', 'utf8'),
 })
-if (output.length !== 1) throw Error('Expected a standalone script')
-const html = readFileSync('site/index.html', 'utf8').replace('/* APP */', () =>
-  output[0].code.replace(/<\/script/gi, '<\\/script'),
-)
-mkdirSync(dirname(out), { recursive: true })
-writeFileSync(out, html)
-console.log(out)

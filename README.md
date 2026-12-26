@@ -12,6 +12,18 @@ fastllm-hub --connect 8000 bench card --json > result.json
 
 在离线页面选择一份或多份报告，即可比较各轮数据、复制分享码以及下载图片、Markdown、JSON 或 CSV。每份报告最多 64 KiB，单页最多载入 64 份。页面关闭后不保留报告。将配置码或扫码链接粘贴到 Hub 的「模型库 → 导入分享码」，核对当前推理节点的资源、版本和所需下载量后再确认启动。
 
+## 社区配置
+
+从离线首页进入「社区配置」，或直接打开 `.local/site/configs/index.html`。按显卡、模型、上下文下限、部署方式和推测策略筛选，展开「参数与记录」核对测试条件。复制配置码或复现链接后，在 Hub 模型库导入。页面也能临时合并本地报告和独立索引，关闭后清除。
+
+维护者可在本地导入四轮实测，核对新增记录后提交。见[记录格式和收录规则](database/README.md)。
+
+```sh
+npm run catalog -- add result.json
+npm run catalog -- find "RTX PRO 5000"
+npm run build:site
+```
+
 ## 构建
 
 使用 Node.js 24 和 npm。生成的 `.local/site/index.html` 可直接离线打开，也可作为 [fastllm.com.cn/bench/](https://fastllm.com.cn/bench/) 的静态首页。旧二维码依赖原路径与 URL 片段。
