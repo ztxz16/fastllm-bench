@@ -119,8 +119,8 @@ function renderShare() {
         : t('参考配置，权重版本未知', 'Reference only, unknown revision')) +
       ' · ' +
       t(
-        '在 FastLLM Hub 的「模型库 → 导入分享码」粘贴链接或配置码，检查硬件和所需文件，确认后运行。',
-        'In FastLLM Hub, open Model library → Import share code. Paste the link or code, review hardware and files, then confirm to run.',
+        '在 FastLLM Hub 的「模型库 → 新增启动项 → 导入分享码」粘贴链接或配置码，检查硬件和所需文件，确认后运行。',
+        'In FastLLM Hub, open Model library → New entry → Import share code. Paste the link or code, review hardware and files, then confirm to run.',
       )
     : ''
   $('#shared-code').value = s ? s.code : ''

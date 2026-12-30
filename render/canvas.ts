@@ -127,19 +127,11 @@ export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean) {
     text('FASTLLM   /   BENCHMARK   01', 1144, 820, 18, mid, 600, 590, true)
     return
   }
-  text(
-    t('扫码获取配置码', 'Scan for the configuration code'),
-    56,
-    882,
-    32,
-    ink,
-    700,
-    830,
-  )
+  text(t('扫码获取配置码', 'Scan for the configuration code'), 56, 882, 32, ink, 700, 830)
   text(
     t(
-      'FastLLM Hub  /  模型库  /  导入分享码  ·  粘贴后检查本机配置',
-      'FastLLM Hub  /  Model library  /  Import share code',
+      'FastLLM Hub  /  模型库  /  新增启动项  /  导入分享码',
+      'FastLLM Hub  /  Model library  /  New entry  /  Import share code',
     ),
     56,
     925,
@@ -151,10 +143,10 @@ export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean) {
   text(
     [
       shared.engineBuild && 'v' + shared.engineBuild.version + ' · ' + shared.engineBuild.source.slice(0, 8),
-      r.revision
-        ? 'Model · ' + r.revision.slice(0, 12)
-        : t('权重版本未核对', 'Weights unverified'),
-    ].filter(Boolean).join('   /   '),
+      r.revision ? 'Model · ' + r.revision.slice(0, 12) : t('权重版本未核对', 'Weights unverified'),
+    ]
+      .filter(Boolean)
+      .join('   /   '),
     880,
     820,
     18,

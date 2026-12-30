@@ -7,7 +7,8 @@ export const models = {
   fastnano: ['NemoChonk Nano 95B A7B', 'MXFP4 / FP8', 'fastnano'],
   fastmuse: ['Muse Glimmer 30B', 'FP8 Block', 'fastmuse'],
   fastdsv41: ['DeepSeek V4.1 Flash', 'FP4 / FP8', 'fastdsv41'],
-  'fasthy4flash': ['Tencent Hy4.1 Flash', 'INT4', 'fasthy4flash'],
+  'fastq4-bf16': ['Qwen4 35B A3B', 'BF16', 'fastq4'],
+  fasthy4flash: ['Tencent Hy4.1 Flash', 'INT4', 'fasthy4flash'],
   'hy4.1-flash-nvfp4': ['Tencent Hy4.1 Flash', 'NVFP4', 'fasthy4flash'],
   'hy4.1-flash-bf16': ['Tencent Hy4.1 Flash', 'BF16', 'fasthy4flash'],
   'hy4.1-flash-q4_k_m': ['Tencent Hy4.1 Flash', 'GGUF Q4_K_M', 'fasthy4flash'],
@@ -139,11 +140,18 @@ const versionTag = /^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}(?:-[a-zA-Z0-9.-]{1,16})?
 type EngineBuild = { version: string; source: string }
 
 export function weightRevision(m: Model, e: Settings) {
-  const rev = e.build?.model_revision ?? m.revision
+  const rev = e.build && 'model_revision' in e.build ? e.build.model_revision : m.revision
   return m.managed && typeof rev === 'string' && git.test(rev) ? rev : null
 }
 
-function compact(id: ModelId, values: number[], revision: string, v3: boolean, build: EngineBuild | null, draft: string | null) {
+function compact(
+  id: ModelId,
+  values: number[],
+  revision: string,
+  v3: boolean,
+  build: EngineBuild | null,
+  draft: string | null,
+) {
   let packed = revision === 'local' ? 0n : BigInt('0x' + revision) + 1n
   const bases = v3 ? extendedRadices : radices
   if (build) packed = (packed << 160n) | BigInt('0x' + build.source)
@@ -166,9 +174,15 @@ function unpack(code: string) {
     const body = code.slice(0, -6)
     const split = v3 ? body.indexOf('~') : 4
     const version = body.slice(5, split)
-    if (v3 && (split < 5 || (version && !versionTag.test(version)) || !/^[dn]$/.test(body[split + 1] ?? ''))) return null
+    if (v3 && (split < 5 || (version && !versionTag.test(version)) || !/^[dn]$/.test(body[split + 1] ?? '')))
+      return null
     const token = body.slice(split + (v3 ? 2 : 1))
-    if (!token || token.length > (v3 ? 138 : 72) || token.startsWith('1') || checkDigits(v3 ? body : token) !== code.slice(-6))
+    if (
+      !token ||
+      token.length > (v3 ? 138 : 72) ||
+      token.startsWith('1') ||
+      checkDigits(v3 ? body : token) !== code.slice(-6)
+    )
       return null
     let packed = 0n
     for (const c of token) {
@@ -199,7 +213,12 @@ function unpack(code: string) {
   if (!/^FLH1-[a-z0-9-]+(?:\.[a-z0-9]+)+$/.test(code)) return null
   const [first, ...fields] = code.split('.')
   const id = first.slice(5)
-  if (!known(id) || !modelIds.includes(id) || fields.pop() !== checksum(code.slice(0, code.lastIndexOf('.'))).toString(36)) return null
+  if (
+    !known(id) ||
+    !modelIds.includes(id) ||
+    fields.pop() !== checksum(code.slice(0, code.lastIndexOf('.'))).toString(36)
+  )
+    return null
   const revision = fields.pop()
   if (!revision || !/^(local|[0-9a-f]{40})$/.test(revision) || fields.length !== keys.length + numbers.length)
     return null
@@ -216,16 +235,24 @@ export function shareCode(m: Model, e: Settings) {
     !known(m.id) ||
     m.engine !== models[m.id][2] ||
     typeof e.prefix_cache !== 'boolean' ||
-    (m.quant !== models[m.id][1] && !(m.local && m.quant === 'Safetensors')) ||
+    m.quant !== models[m.id][1] ||
     !['gpu', 'hybrid'].includes(p.mode) ||
     !['single', 'tp', 'pp'].includes(p.parallel)
   )
     return null
   const revision = weightRevision(m, e) ?? 'local'
   const b = e.build?.engine
-  const build = b && typeof b.version === 'string' && versionTag.test(b.version) && typeof b.source === 'string' && git.test(b.source) ? b : null
+  const build =
+    b &&
+    typeof b.version === 'string' &&
+    versionTag.test(b.version) &&
+    typeof b.source === 'string' &&
+    git.test(b.source)
+      ? b
+      : null
   const d = e.build?.draft_revision
-  const draft = ['dflash2', 'dspark'].includes(p.speculative) && typeof d === 'string' && git.test(d) ? d : null
+  const draft =
+    ['dflash2', 'dspark'].includes(p.speculative) && typeof d === 'string' && git.test(d) ? d : null
   const muse = m.engine === 'fastmuse' && p.speculative === 'dflash2'
   if (muse && (o?.draft_tokens == null || (o.draft_tokens !== 0 && o.draft_tokens !== p.draft_tokens)))
     return null
@@ -255,8 +282,14 @@ export function shareCode(m: Model, e: Settings) {
     host: p.estimate_mib?.host ?? 0,
     hybrid: Number(p.mode === 'hybrid'),
   }
-  const v3 = !!(build || draft || !modelIds.includes(m.id) || flags.vision !== 'auto' ||
-    !choices.speculative.some((v) => v === flags.speculative) || !choices.precision.some((v) => v === flags.precision))
+  const v3 = !!(
+    build ||
+    draft ||
+    !modelIds.includes(m.id) ||
+    flags.vision !== 'auto' ||
+    !choices.speculative.some((v) => v === flags.speculative) ||
+    !choices.precision.some((v) => v === flags.precision)
+  )
   const fields = [
     ...(v3 ? extendedKeys : keys).map((k) => (extended[k] as readonly string[]).indexOf(flags[k])),
     ...numbers.map((k) => values[k]),
@@ -285,7 +318,6 @@ export function parseShare(input: string) {
       dynamicMuse = true
       options.speculative = 'dflash2'
     } else if (v !== 'auto') Object.assign(options, { [k]: v })
-    else if (k === 'speculative') return null
   }
   const amounts = {} as Record<keyof typeof limits, number>
   for (const [i, k] of numbers.entries()) {
@@ -297,6 +329,15 @@ export function parseShare(input: string) {
   const { peak, host, hybrid, ...params } = amounts
   if (
     params.resident > params.context ||
+    (options.vision === 'on' &&
+      (params.concurrency !== 1 || options.prefix_cache !== 'off' || options.speculative !== 'off')) ||
+    (options.speculative === 'dfly' &&
+      (options.engine !== 'fasthy4flash' ||
+        params.concurrency !== 1 ||
+        params.draft_tokens > 7 ||
+        options.parallel === 'pp')) ||
+    (['bf16', 'a8'].includes(options.precision ?? '') &&
+      (options.engine !== 'fastmuse' || !models[id][1].startsWith('GGUF'))) ||
     (draftRevision && options.speculative !== 'dflash2' && options.speculative !== 'dspark') ||
     (options.speculative === 'off' ? params.draft_tokens || options.threshold : !params.draft_tokens)
   )
@@ -334,7 +375,9 @@ export function shareSummary(s: SharedLaunch, en = false) {
     s.draft
       ? o.speculative?.toUpperCase() +
         (o.draft_tokens
-          ? ' ×' + s.draft + (o.engine === 'fastmuse' ? '' : (en ? ' @ ' : ' 阈值 ') + (o.threshold ?? 'auto'))
+          ? ' ×' +
+            s.draft +
+            (o.engine === 'fastmuse' ? '' : (en ? ' @ ' : ' 阈值 ') + (o.threshold ?? 'auto'))
           : ' auto:' + s.draft)
       : en
         ? 'Draft off'

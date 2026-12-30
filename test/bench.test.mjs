@@ -111,13 +111,28 @@ test('offline document is self-contained, blocks network and includes the standa
 test('FLH3 matches every registered precision and preserves versions without paths', () => {
   const c = structuredClone(capture)
   const engine = { version: '0.1.2', source: 'ac'.repeat(20) }
-  c.engine.build = { engine, draft_revision: 'b'.repeat(40), model_revision: 'c'.repeat(40), path: '/private' }
+  c.engine.build = {
+    engine,
+    draft_revision: 'b'.repeat(40),
+    model_revision: 'c'.repeat(40),
+    path: '/private',
+  }
   c.engine.options.vision = 'off'
   for (const [id, [name, quant, kind]] of Object.entries(models)) {
     Object.assign(c.model, { id, name, engine: kind, quant })
+    c.engine.concurrency = 1
+    const ggufMuse = kind === 'fastmuse' && quant.startsWith('GGUF')
+    const speculative = {
+      fasthy4flash: 'dfly',
+      fastq4: 'mtp',
+      fastnano: 'mtp',
+      fastmuse: 'dflash2',
+      fastdsv41: 'dspark',
+    }[kind]
     Object.assign(c.engine.plan, {
-      precision: kind === 'fastmuse' ? 'a8' : 'bf16',
-      speculative: kind === 'fasthy4flash' ? 'dfly' : 'dflash2',
+      precision: ggufMuse ? 'a8' : 'auto',
+      speculative,
+      draft_tokens: speculative === 'mtp' ? 3 : 7,
     })
     const r = parseReport(c)
     const code = r.share_code
@@ -126,15 +141,32 @@ test('FLH3 matches every registered precision and preserves versions without pat
     const s = parseShare(shareBase + code)
     assert.equal(s.id, id)
     assert.equal(s.options.engine, kind)
-    assert.equal(s.options.precision, c.engine.plan.precision)
+    assert.equal(s.options.precision ?? 'auto', c.engine.plan.precision)
     assert.equal(s.options.vision, 'off')
     assert.deepEqual(s.engineBuild, engine)
     assert.equal(s.revision, c.engine.build.model_revision)
-    assert.equal(s.draftRevision, kind === 'fasthy4flash' ? null : c.engine.build.draft_revision)
+    assert.equal(
+      s.draftRevision,
+      ['dflash2', 'dspark'].includes(speculative) ? c.engine.build.draft_revision : null,
+    )
     assert.equal(parseReport(r).share_code, code)
     assert.equal(parseShare(code.replace('0.1.2', '0.1.3')), null)
     assert.equal(parseShare(code.slice(0, -1)), null)
     assert.equal(parseShare(code.slice(0, 60) + '\n' + code.slice(60)).code, code)
     assert.equal(shareCode({ ...c.model, quant: 'unknown' }, c.engine), null)
   }
+})
+
+test('reject ambiguous quantization and conflicting vision or DFly parameters', () => {
+  const c = structuredClone(capture)
+  assert.equal(shareCode({ ...c.model, quant: 'Safetensors', local: true }, c.engine), null)
+  c.engine.options.vision = 'on'
+  assert.equal(shareCode(c.model, c.engine), null)
+  c.engine.options.vision = 'off'
+  c.engine.plan.speculative = 'dfly'
+  assert.equal(shareCode(c.model, c.engine), null)
+  const model = { id: 'fasthy4flash', engine: 'fasthy4flash', quant: 'INT4' }
+  assert.equal(shareCode(model, c.engine), null)
+  c.engine.concurrency = 1
+  assert.ok(shareCode(model, c.engine))
 })

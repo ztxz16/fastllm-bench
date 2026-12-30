@@ -21,6 +21,7 @@ export function describe(r: BenchReport, en: boolean) {
     r.engine,
     c.mode,
     c.memory,
+    c.precision && !['auto', 'native'].includes(c.precision) && c.precision.toUpperCase(),
     'KV ' + c.kv,
     'CTX ' + c.context,
     '×' + c.slots,
