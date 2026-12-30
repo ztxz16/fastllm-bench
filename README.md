@@ -30,7 +30,7 @@ Hub 可以单独更新配置库、在复现后对照四轮测速结果，并由�
 
 ## 构建
 
-使用 Node.js 24 和 npm。生成的 `.local/site/index.html` 可直接离线打开，也可作为 [fastllm.com.cn/bench/](https://fastllm.com.cn/bench/) 的静态首页。链接二维码依赖此路径和 URL 片段。默认二维码保留离线配置码，部署并检查该路径后再使用「生成扫码引导链接」。分享页只在点击后跳转到固定的本机 Hub 端口 17861，不探测端口、不触发安装或启动。手机端可转发链接或复制配置码，未安装用户可查看发布页和选包说明。
+使用 Node.js 24 和 npm。运行 `npm run build:site` 生成可直接打开的离线文件 `.local/site/index.html`。运行 `npm run build:web` 生成官网版，可将 `.local/web/` 发布至 [fastllm.com.cn/bench/](https://fastllm.com.cn/bench/)，官网版本需要同时提供带摘要的 JS、CSS 和 configs 子目录。页面在浏览器中解析分享链接的片段，只有点击核对按钮才跳转至本机 17861 端口。安装指引在新标签页打开，手机可以转发链接或复制配置码。测速专区可以带入分享链接，用户确认后才会发帖。
 
 ```sh
 npm ci

@@ -11,7 +11,8 @@
     "catalog": "npm run build && node tools/catalog.mjs",
     "community": "npm run build && node tools/community.mjs",
     "build:site": "npm run catalog && node tools/site.mjs",
-    "test": "npm run build:site && node --test test/*.test.mjs",
+    "build:web": "npm run catalog && node tools/site.mjs --web",
+    "test": "npm run build:site && node tools/site.mjs --web && node --test test/*.test.mjs",
     "sync": "npm run catalog && node tools/sync.mjs"
   },
   "dependencies": {

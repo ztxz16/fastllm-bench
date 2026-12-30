@@ -25,11 +25,12 @@ const copy = {
     '在电脑上选择与显卡匹配的安装包。Linux 绿色包解压后，在包内运行 ./fastllm-hub serve 17861，再回到此页。',
     'Download a build for your GPU. On Linux, extract it, run ./fastllm-hub serve 17861 in that folder and return here.',
   ],
-  releases: ['查看发布与下载 ↗', 'Releases and downloads ↗'],
+  releases: ['获取 FastLLM Hub ↗', 'Get FastLLM Hub ↗'],
+  discuss: ['带上配置去测速专区讨论 ↗', 'Discuss this setup in the forum ↗'],
   setup: ['如何选包和安装 ↗', 'Installation guide ↗'],
   after: [
-    '发布页暂无附件时，请等待对应版本。模型权重需另行下载，Hub 会先检查本机资源，确认后才会运行。',
-    'If no assets are listed, wait for a compatible build. Weights are separate. Hub checks your hardware before you confirm.',
+    '下载页会在新标签打开。保留此页，安装后回来核对。模型权重需另行下载，确认前不会运行。',
+    'Keep this page open while you install Hub in a new tab. Model weights are separate. Review your settings before starting.',
   ],
   back: ['识别另一张速度图', 'Scan another card'],
   online: ['生成扫码引导链接', 'Include setup link in QR'],
@@ -127,10 +128,12 @@ function table() {
     ]),
   ]
 }
+// A file:// preview cannot safely send an installer link to another device.
+const published = location.origin + location.pathname.replace(/index\.html$/, '') + '#' === shareBase
 let reading = 0
 const mobile = () =>
   /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.maxTouchPoints > 1 && matchMedia('(max-width: 900px)').matches)
+  (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse) and (max-width: 900px)').matches)
 function renderShare() {
   const raw = active ? active.share_code : location.hash.slice(1)
   const s = raw && parseShare(raw)
@@ -150,6 +153,9 @@ function renderShare() {
     : t('配置码无效或版本不受支持', 'Invalid or unsupported configuration')
   const open = $('#open-hub')
   open.removeAttribute('href')
+  const discuss = $('#discuss')
+  discuss.hidden = true
+  discuss.removeAttribute('href')
   if (!s) {
     $('#shared-settings').textContent = t(
       '请检查分享链接是否完整，或重新识别原图。',
@@ -162,7 +168,8 @@ function renderShare() {
     s.mode === 'gpu' ? t('全显存', 'GPU') : t('混合推理', 'Hybrid'),
     t('上下文 ', 'Context ') + (ctx % 1024 ? ctx : ctx / 1024 + 'K'),
     t('并发 ', 'Concurrency ') + s.options.concurrency,
-    s.draft && s.options.speculative.toUpperCase() + ' × ' + s.draft,
+    s.draft && s.options.speculative.toUpperCase() +
+      (s.options.draft_tokens ? ' × ' : t(' 动态 ≤ ', ' auto ≤ ')) + s.draft,
   ]
     .filter(Boolean)
     .join('   ·   ')
@@ -179,18 +186,22 @@ function renderShare() {
   open.hidden = mobile()
   open.href = 'http://127.0.0.1:17861/#import/' + s.code
   open.textContent = t('在本机 Hub 中核对', 'Review in local Hub')
-  $('#send-link').hidden = !parseShare(shareBase + s.code)
+  const canLink = published && !!parseShare(shareBase + s.code)
+  if (canLink) {
+    discuss.href = '/forum/new?category=' + encodeURIComponent('测速专区') + '#' + s.code
+    discuss.hidden = false
+  }
+  $('#send-link').hidden = !canLink && !(mobile() && navigator.share)
   $('#send-link').textContent =
     mobile() && navigator.share ? t('分享给电脑', 'Share to PC') : t('复制分享链接', 'Copy share link')
   $('#copy-code').textContent = t('复制配置码', 'Copy code')
   $('#shared-help').textContent = mobile()
-    ? t(
-        '将链接发到电脑上打开，或把原图粘贴到电脑上 Hub 的「模型库 → 导入配置码」。',
-        'Send this link to your computer or paste the original image into Hub → Model library → Import configuration.',
-      )
+    ? canLink
+      ? t('将链接发到电脑上打开，或在 Hub 模型库首页粘贴原图。', 'Open the link on your computer or paste the image into the Hub model library.')
+      : t('将配置码发到电脑，在 Hub 模型库首页粘贴配置码或原图。', 'Send the code to your computer. Paste the code or image into the Hub model library.')
     : t(
-        '适用于已在本机 17861 端口运行的 Hub。桌面端或其他端口请复制配置码，在「模型库 → 导入配置码」粘贴。',
-        'For Hub running on local port 17861. For desktop or another port, copy the code to Model library → Import configuration.',
+        '本机网页需先启动 Hub（端口 17861）。桌面端或其他端口可直接在模型库首页粘贴原图或配置码。',
+        'Start the local Hub server on port 17861 first. For desktop or another port, paste the image or code into the model library.',
       )
 }
 function showCode(raw) {
@@ -259,11 +270,13 @@ document.addEventListener('paste', (e) => {
 })
 async function copyValue(link) {
   const field = $('#shared-code')
+  const share = link && mobile() && navigator.share
+  link = link && published && !!parseShare(shareBase + field.value)
   const value = (link ? shareBase : '') + field.value
   if (!parseShare(value)) return
-  if (link && mobile() && navigator.share) {
+  if (share) {
     try {
-      await navigator.share({ title: $('#shared-title').textContent, url: value })
+      await navigator.share({ title: $('#shared-title').textContent, ...(link ? { url: value } : { text: value }) })
       return
     } catch (err) {
       if (err.name === 'AbortError') return
@@ -282,6 +295,12 @@ async function copyValue(link) {
     $('#copied').textContent = t('已选中，请手动复制。', 'Selected. Copy manually.')
   }
 }
+$('#open-hub').onclick = () => {
+  $('#copied').textContent = t(
+    '打不开？请先安装并启动 Hub，再回到本页重试。也可以在模型库首页粘贴原图或配置码。',
+    'No connection? Install and start Hub, then try again here. You can also paste the image or code into the model library.',
+  )
+}
 $('#copy-code').onclick = () => copyValue(false)
 $('#send-link').onclick = () => copyValue(true)
 window.addEventListener('hashchange', () => {
@@ -297,8 +316,9 @@ function render() {
   $('#csv').hidden = !all.length
   $('#chart').hidden = !active
   if (active) {
-    $('#toggle-link').hidden = !active.share_code
-    draw($('canvas'), active, en, $('#toggle-link').getAttribute('aria-pressed') === 'true')
+    $('#toggle-link').hidden = !active.share_code || !parseShare(shareBase + active.share_code)
+    if (!published) $('#toggle-link').textContent = t('预览链接二维码（需部署）', 'Preview link QR (requires hosting)')
+    draw($('canvas'), active, en, !$('#toggle-link').hidden && $('#toggle-link').getAttribute('aria-pressed') === 'true')
     $('#title').textContent = active.model
     $('#summary').textContent = describe(active, en)
   }

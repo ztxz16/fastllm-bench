@@ -15,6 +15,7 @@ import { shareBase } from '../core/share.js'
 type Options = {
   node?: GPU[]
   use?: (code: string, entry: Entry) => void
+  review?: (code: string) => void
   availability?: (entry: Entry) => { issue?: string; note?: string }
 }
 
@@ -347,6 +348,7 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
         actions.append(
           action(e.availability?.issue ? '检查方案' : '使用配置', () => opts.use!(s.code, e), 'fb-primary'),
         )
+      else if (opts.review) actions.append(action('查看配置', () => opts.review!(s.code), 'fb-primary'))
       else actions.append(action('复制复现链接', () => copy(shareBase + s.code), 'fb-primary'))
       bottom.append(el('span', sourceText), actions)
       row.append(head, settings, rates)
