@@ -332,7 +332,7 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
         void (async () => {
           try {
             await navigator.clipboard.writeText(text)
-            note.textContent = '已复制，可在 Hub 的「模型库 → 导入分享码」中使用。'
+            note.textContent = '已复制，可在 Hub 的「模型库 → 导入配置码」中使用。'
           } catch {
             detail.open = true
             field.value = text

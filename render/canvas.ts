@@ -130,8 +130,8 @@ export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean) {
   text(t('扫码获取配置码', 'Scan for the configuration code'), 56, 882, 32, ink, 700, 830)
   text(
     t(
-      'FastLLM Hub  /  模型库  /  新增启动项  /  导入分享码',
-      'FastLLM Hub  /  Model library  /  New entry  /  Import share code',
+      'FastLLM Hub  /  模型库  /  导入配置码',
+      'FastLLM Hub  /  Model library  /  Import configuration code',
     ),
     56,
     925,
