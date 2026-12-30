@@ -106,6 +106,11 @@ test('offline document is self-contained, blocks network and includes the standa
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href=|\/\* APP \*\//i)
   assert.match(html, /peak\.check\.mjs/)
   assert.match(html, /qrcode-generator/)
+  assert.match(html, /jsQR/)
+  assert.match(html, /Apache License/)
+  assert.match(html, /id="open-hub"/)
+  assert.match(html, /id="scan-image"/)
+  assert.doesNotMatch(html, /\/\* JSQR LICENSE \*\//)
 })
 
 test('FLH3 matches every registered precision and preserves versions without paths', () => {

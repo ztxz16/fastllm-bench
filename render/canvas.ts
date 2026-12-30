@@ -1,7 +1,7 @@
 import { fmt, hardware, describe } from './text.js'
 import type { BenchReport } from '../core/report.js'
 import qrcode from 'qrcode-generator'
-import { parseShare } from '../core/share.js'
+import { parseShare, shareBase } from '../core/share.js'
 
 export const qrNotice = `qrcode-generator, Copyright (c) 2009 Kazuhiko Arase
 MIT License
@@ -24,7 +24,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`
 
-export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean) {
+export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean, link = false) {
   const w = 1200,
     h = r.share_code ? 1032 : 858
   canvas.width = w * 1.5
@@ -127,12 +127,21 @@ export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean) {
     text('FASTLLM   /   BENCHMARK   01', 1144, 820, 18, mid, 600, 590, true)
     return
   }
-  text(t('扫码获取配置码', 'Scan for the configuration code'), 56, 882, 32, ink, 700, 830)
+  const url = shareBase + shared.code
+  const online = link && !!parseShare(url)
   text(
-    t(
-      'FastLLM Hub  /  模型库  /  导入配置码',
-      'FastLLM Hub  /  Model library  /  Import configuration code',
-    ),
+    online
+      ? t('扫码查看配置与安装指南', 'Scan for setup and installation')
+      : t('扫码获取配置码', 'Scan for the configuration code'),
+    56,
+    882,
+    32,
+    ink,
+    700,
+    830,
+  )
+  text(
+    t('FastLLM Hub  /  模型库  /  导入配置码', 'FastLLM Hub  /  Model library  /  Import configuration code'),
     56,
     925,
     22,
@@ -169,7 +178,7 @@ export function draw(canvas: HTMLCanvasElement, r: BenchReport, en: boolean) {
   c.restore()
 
   const qr = qrcode(0, 'M')
-  qr.addData(code, 'Byte')
+  qr.addData(online ? url : code, 'Byte')
   qr.make()
   const count = qr.getModuleCount()
   // Use whole backing pixels and leave a quiet zone of at least four modules.

@@ -1,7 +1,8 @@
 import { draw, qrNotice } from '../dist/render/canvas.js'
 import { parseReport } from '../dist/core/import.js'
 import { hardware, describe, fmt, markdown } from '../dist/render/text.js'
-import { models, parseShare, shareSummary } from '../dist/core/share.js'
+import { scanShare } from '../dist/render/scan.js'
+import { models, parseShare, shareSummary, shareBase } from '../dist/core/share.js'
 const $ = (s) => document.querySelector(s)
 $('#qr-notice').textContent = qrNotice
 let en = false,
@@ -9,6 +10,29 @@ let en = false,
 const all = []
 const t = (zh, us) => (en ? us : zh)
 const copy = {
+  scanTitle: ['从速度图获取配置', 'Scan a speed card'],
+  scanIntro: [
+    '选择或粘贴带二维码的速度图。图片只在本机识别，不会上传。',
+    'Choose or paste a card. Images are scanned locally and never uploaded.',
+  ],
+  choose: ['选择速度图', 'Select image'],
+  paste: ['粘贴速度图', 'Paste image'],
+  enter: ['已有配置码', 'Enter code'],
+  read: ['查看配置', 'View configuration'],
+  more: ['查看参数与配置码', 'Parameters and code'],
+  install: ['还没有 FastLLM Hub？', 'New to FastLLM Hub?'],
+  steps: [
+    '在电脑上选择与显卡匹配的安装包。Linux 绿色包解压后，在包内运行 ./fastllm-hub serve 17861，再回到此页。',
+    'Download a build for your GPU. On Linux, extract it, run ./fastllm-hub serve 17861 in that folder and return here.',
+  ],
+  releases: ['查看发布与下载 ↗', 'Releases and downloads ↗'],
+  setup: ['如何选包和安装 ↗', 'Installation guide ↗'],
+  after: [
+    '发布页暂无附件时，请等待对应版本。模型权重需另行下载，Hub 会先检查本机资源，确认后才会运行。',
+    'If no assets are listed, wait for a compatible build. Weights are separate. Hub checks your hardware before you confirm.',
+  ],
+  back: ['识别另一张速度图', 'Scan another card'],
+  online: ['生成扫码引导链接', 'Include setup link in QR'],
   library: ['社区配置 ↗', 'Community setups ↗'],
   h: ['你的显卡，跑得有多快？', 'How fast is your GPU?'],
   lead: [
@@ -103,40 +127,165 @@ function table() {
     ]),
   ]
 }
+let reading = 0
+const mobile = () =>
+  /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && matchMedia('(max-width: 900px)').matches)
 function renderShare() {
   const raw = active ? active.share_code : location.hash.slice(1)
   const s = raw && parseShare(raw)
+  const landing = !active && !!raw
+  document.body.classList.toggle('landing', landing)
   $('#shared').hidden = !raw
+  $('#shared-valid').hidden = !s
+  $('#close-config').hidden = !landing
   $('#copied').textContent = ''
-  $('#copy-code').hidden = $('#shared-code').hidden = !s
+  $('#manual-copy').hidden = true
+  $('#manual-copy').value = ''
+  $('#code-panel').open = false
+  $('#shared-code').value = s ? s.code : ''
+  $('#badge').textContent = t('FASTLLM HUB   /   分享配置', 'FASTLLM HUB   /   SHARED SETUP')
   $('#shared-title').textContent = s
     ? models[s.id].slice(0, 2).join(' · ')
-    : t('配置码无效或版本不受支持', 'Invalid or unsupported settings code')
-  $('#shared-settings').textContent = s ? shareSummary(s, en) : ''
-  $('#shared-help').textContent = s
-    ? (s.revision
-        ? 'Revision ' + s.revision
-        : t('参考配置，权重版本未知', 'Reference only, unknown revision')) +
-      ' · ' +
-      t(
-        '在 FastLLM Hub 的「模型库 → 导入配置码」粘贴链接或配置码，检查硬件和所需文件，确认后运行。',
-        'In FastLLM Hub, open Model library → New entry → Import share code. Paste the link or code, review hardware and files, then confirm to run.',
+    : t('配置码无效或版本不受支持', 'Invalid or unsupported configuration')
+  const open = $('#open-hub')
+  open.removeAttribute('href')
+  if (!s) {
+    $('#shared-settings').textContent = t(
+      '请检查分享链接是否完整，或重新识别原图。',
+      'Check the full link or scan the original again.',
+    )
+    return
+  }
+  const ctx = s.options.context
+  $('#shared-settings').textContent = [
+    s.mode === 'gpu' ? t('全显存', 'GPU') : t('混合推理', 'Hybrid'),
+    t('上下文 ', 'Context ') + (ctx % 1024 ? ctx : ctx / 1024 + 'K'),
+    t('并发 ', 'Concurrency ') + s.options.concurrency,
+    s.draft && s.options.speculative.toUpperCase() + ' × ' + s.draft,
+  ]
+    .filter(Boolean)
+    .join('   ·   ')
+  const gib = (n) => (n / 1024).toFixed(1) + ' GiB'
+  $('#budget').textContent = s.peak
+    ? t('分享方预计使用 ', 'Sender estimate · ') +
+      s.cards +
+      t(' 张显卡，每张显存 ', ' GPU(s) × ') +
+      gib(s.peak) +
+      (s.host ? t('，内存 ', ', RAM ') + gib(s.host) : '')
+    : t('请在电脑上的 Hub 检查显存和内存是否充足。', 'Check memory in Hub on your computer.')
+  $('#parameters').textContent =
+    shareSummary(s, en) + (s.revision ? ' · ' + s.revision : t(' · 权重版本未知', ' · Unknown weights'))
+  open.hidden = mobile()
+  open.href = 'http://127.0.0.1:17861/#import/' + s.code
+  open.textContent = t('在本机 Hub 中核对', 'Review in local Hub')
+  $('#send-link').hidden = !parseShare(shareBase + s.code)
+  $('#send-link').textContent =
+    mobile() && navigator.share ? t('分享给电脑', 'Share to PC') : t('复制分享链接', 'Copy share link')
+  $('#copy-code').textContent = t('复制配置码', 'Copy code')
+  $('#shared-help').textContent = mobile()
+    ? t(
+        '将链接发到电脑上打开，或把原图粘贴到电脑上 Hub 的「模型库 → 导入配置码」。',
+        'Send this link to your computer or paste the original image into Hub → Model library → Import configuration.',
       )
-    : ''
-  $('#shared-code').value = s ? s.code : ''
-  $('#copy-code').textContent = t('复制配置码', 'Copy settings code')
+    : t(
+        '适用于已在本机 17861 端口运行的 Hub。桌面端或其他端口请复制配置码，在「模型库 → 导入配置码」粘贴。',
+        'For Hub running on local port 17861. For desktop or another port, copy the code to Model library → Import configuration.',
+      )
 }
-$('#copy-code').onclick = async () => {
-  const field = $('#shared-code')
-  field.select()
+function showCode(raw) {
+  const parsed = parseShare(raw)
+  if (!parsed) throw Error(t('配置码无效，请检查内容是否完整。', 'Invalid code. Check the full text.'))
+  active = undefined
+  location.hash = parsed.code
+  $('#manual').value = ''
+  $('#scan-error').textContent = ''
+  render()
+  window.scrollTo(0, 0)
+}
+$('#close-config').onclick = () => {
+  history.replaceState(null, '', location.pathname + location.search)
+  render()
+}
+$('#enter-code').onclick = () => {
+  $('#by-code').hidden = false
+  $('#manual').focus()
+}
+$('#read-code').onclick = () => {
+  reading++
   try {
-    await navigator.clipboard.writeText(field.value)
-    $('#copied').textContent = t('已复制', 'Copied')
-  } catch {
-    $('#copied').textContent = t('已选中，请手动复制', 'Selected. Copy manually.')
+    showCode($('#manual').value)
+  } catch (err) {
+    $('#scan-error').textContent = err.message
   }
 }
+async function scanImage(file) {
+  const seq = ++reading
+  $('#scan-error').textContent = t('正在识别二维码…', 'Reading QR code…')
+  try {
+    const code = await scanShare(file)
+    if (seq === reading) showCode(code)
+  } catch (err) {
+    if (seq === reading)
+      $('#scan-error').textContent = t(
+        err instanceof DOMException ? '无法读取图片，请使用清晰原图。' : err.message,
+        'Could not read a Hub code. Try the original PNG or paste the code.',
+      )
+  }
+}
+$('#scan-image').onchange = (e) => {
+  if (e.target.files[0]) scanImage(e.target.files[0])
+  e.target.value = ''
+}
+$('#paste-image').onclick = async () => {
+  try {
+    const items = await navigator.clipboard.read()
+    for (const item of items) {
+      const type = item.types.find((t) => t.startsWith('image/'))
+      if (type) return scanImage(await item.getType(type))
+    }
+  } catch {}
+  $('#scan-error').textContent = t(
+    '请按 Ctrl+V 粘贴图片，或点「选择速度图」。',
+    'Paste with Ctrl+V or choose an image.',
+  )
+}
+document.addEventListener('paste', (e) => {
+  const image = Array.from(e.clipboardData.files).find((f) => f.type.startsWith('image/'))
+  if (image && !document.body.classList.contains('landing')) {
+    e.preventDefault()
+    scanImage(image)
+  }
+})
+async function copyValue(link) {
+  const field = $('#shared-code')
+  const value = (link ? shareBase : '') + field.value
+  if (!parseShare(value)) return
+  if (link && mobile() && navigator.share) {
+    try {
+      await navigator.share({ title: $('#shared-title').textContent, url: value })
+      return
+    } catch (err) {
+      if (err.name === 'AbortError') return
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(value)
+    $('#copied').textContent = link
+      ? t('链接已复制，可发送到电脑。', 'Link copied.')
+      : t('配置码已复制。', 'Code copied.')
+  } catch {
+    const manual = $('#manual-copy')
+    manual.hidden = false
+    manual.value = value
+    manual.select()
+    $('#copied').textContent = t('已选中，请手动复制。', 'Selected. Copy manually.')
+  }
+}
+$('#copy-code').onclick = () => copyValue(false)
+$('#send-link').onclick = () => copyValue(true)
 window.addEventListener('hashchange', () => {
+  reading++
   active = undefined
   render()
 })
@@ -148,7 +297,8 @@ function render() {
   $('#csv').hidden = !all.length
   $('#chart').hidden = !active
   if (active) {
-    draw($('canvas'), active, en)
+    $('#toggle-link').hidden = !active.share_code
+    draw($('canvas'), active, en, $('#toggle-link').getAttribute('aria-pressed') === 'true')
     $('#title').textContent = active.model
     $('#summary').textContent = describe(active, en)
   }
@@ -199,6 +349,11 @@ $('#upload').onchange = async (e) => {
     ? t('已跳过无效或过大的报告，最多导入 64 份。', 'Skipped invalid or oversized files. Limit 64 reports.')
     : ''
   e.target.value = ''
+  render()
+}
+$('#toggle-link').onclick = (e) => {
+  const target = e.currentTarget
+  target.setAttribute('aria-pressed', String(target.getAttribute('aria-pressed') !== 'true'))
   render()
 }
 $('#png').onclick = () =>

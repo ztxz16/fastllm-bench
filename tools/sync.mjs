@@ -27,6 +27,7 @@ const files =
           'core/online',
           'render/text',
           'render/canvas',
+          'render/scan',
           'render/library',
         ].flatMap((stem) => [stem + '.js', stem + '.d.ts']),
       ]
