@@ -16,7 +16,7 @@ export function hardware(r: BenchReport) {
 export function describe(r: BenchReport, en: boolean) {
   const c = r.config
   const shared = r.share_code && parseShare(r.share_code)
-  const adaptive = shared && shared.id === 'fastmuse' && shared.draft && !shared.options.draft_tokens
+  const adaptive = shared && shared.options.engine === 'fastmuse' && shared.draft && !shared.options.draft_tokens
   return [
     r.engine,
     c.mode,

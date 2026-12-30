@@ -1,5 +1,5 @@
 import { summarizeBench, workload, type Round } from './metrics.js'
-import { models, shareCode } from './share.js'
+import { models, shareCode, weightRevision } from './share.js'
 import type { Device, Model, Settings } from './types.js'
 
 export type Source = {
@@ -40,8 +40,8 @@ export function makeReport(source: Source, rounds: Round[], localCommand?: strin
         : 'Local model'
       : (safe(m.name) ?? safe(m.id) ?? 'Model'),
     engine: safe(m.engine),
-    quant: typeof m.quant === 'string' && /^[A-Za-z0-9 /._+-]{1,24}$/.test(m.quant) ? m.quant : null,
-    revision: m.managed && m.revision && /^[0-9a-f]{40}$/.test(m.revision) ? m.revision : null,
+    quant: typeof m.quant === 'string' && /^[A-Za-z0-9 /._+-]{1,48}$/.test(m.quant) ? m.quant : null,
+    revision: weightRevision(m, e),
     hub: safe(source.version),
     os: safe(source.os),
     ram_mib: source.ram ?? null,
