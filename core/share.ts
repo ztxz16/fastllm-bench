@@ -360,6 +360,17 @@ export function parseShare(input: string) {
 }
 export type SharedLaunch = NonNullable<ReturnType<typeof parseShare>>
 
+export function draftLabel(s: SharedLaunch, en = false) {
+  const o = s.options
+  if (!s.draft) return en ? 'Draft off' : '无推测'
+  const method = o.speculative === 'dflash2' ? 'DFlash2' : o.speculative === 'dfly' ? 'DFly' : o.speculative?.toUpperCase()
+  if (o.engine === 'fastmuse' ? !!o.draft_tokens : o.threshold === '0')
+    return method + (en ? ' fixed × ' : ' 固定 × ') + s.draft
+  if (o.threshold && o.threshold !== 'auto')
+    return method + (en ? ' threshold ' : ' 阈值 ') + o.threshold + ' ≤ ' + s.draft
+  return method + (en ? ' auto ≤ ' : ' 动态 ≤ ') + s.draft
+}
+
 export function shareSummary(s: SharedLaunch, en = false) {
   const o = s.options
   return [
@@ -372,16 +383,7 @@ export function shareSummary(s: SharedLaunch, en = false) {
     o.precision?.toUpperCase(),
     'KV ' + (o.kv ?? 'auto'),
     en ? 'Prefix ' + o.prefix_cache : o.prefix_cache === 'on' ? '前缀缓存开启' : '前缀缓存关闭',
-    s.draft
-      ? o.speculative?.toUpperCase() +
-        (o.draft_tokens
-          ? ' ×' +
-            s.draft +
-            (o.engine === 'fastmuse' ? '' : (en ? ' @ ' : ' 阈值 ') + (o.threshold ?? 'auto'))
-          : ' auto:' + s.draft)
-      : en
-        ? 'Draft off'
-        : '无推测',
+    draftLabel(s, en),
     (en ? 'Chunk ' : '分块 ') + o.chunk,
     o.gpu_mib && 'GPU ' + o.gpu_mib + ' MiB',
     o.host_mib && 'RAM ' + o.host_mib + ' MiB',

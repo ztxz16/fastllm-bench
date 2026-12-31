@@ -10,7 +10,7 @@ import {
   readCatalog,
   search,
 } from '../dist/core/catalog.js'
-import { models, parseShare, shareCode } from '../dist/core/share.js'
+import { draftLabel, models, parseShare, shareCode } from '../dist/core/share.js'
 const read = (name) => JSON.parse(readFileSync(name, 'utf8'))
 const base = read('fixtures/capture-v1.json')
 const built = readCatalog(read('.local/catalog/index.json'), false)
@@ -26,6 +26,17 @@ function generate(ms = 1000, draft = 3) {
   for (const t of r.timings.slice(1)) t[4] = t[3] + ms * 1000
   return r
 }
+test('preserve model versions in searches and distinguish fixed and dynamic drafts', () => {
+  const [e] = aggregate(catalog([generate()]))
+  const old = { ...e, detail: 'GPU 15361 MiB' }
+  assert.equal(search([old], { text: '1.5' }).length, 0)
+  assert.equal(search([{ ...old, name: 'Muse 1.5' }], { text: '1.5' }).length, 1)
+  const label = (opts) => draftLabel({ ...e.s, draft: 3, options: { engine: 'fastq4', draft_tokens: 3, speculative: 'mtp', ...opts } })
+  assert.equal(label({}), 'MTP 动态 ≤ 3')
+  assert.equal(label({ threshold: '0' }), 'MTP 固定 × 3')
+  assert.equal(label({ threshold: '0.2' }), 'MTP 阈值 0.2 ≤ 3')
+  assert.equal(label({ engine: 'fastmuse', speculative: 'dflash2' }), 'DFlash2 固定 × 3')
+})
 test('search the distributed index without accepting a synthetic or stale row', () => {
   const entries = aggregate(built)
   assert.ok(entries.length > 0)

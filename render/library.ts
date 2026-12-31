@@ -10,7 +10,7 @@ import {
   type Query,
   type Entry,
 } from '../core/catalog.js'
-import { shareBase } from '../core/share.js'
+import { draftLabel, shareBase } from '../core/share.js'
 
 type Options = {
   node?: GPU[]
@@ -96,6 +96,7 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
     ['mtp', 'MTP'],
     ['dflash2', 'DFlash2'],
     ['dspark', 'DSpark'],
+    ['dfly', 'DFly'],
   ])
   const sort = select('生成速度优先', [
     ['ttft', '首字延迟优先'],
@@ -234,9 +235,7 @@ export function mountLibrary(host: HTMLElement, data: Catalog, opts: Options = {
       if (e.fit === 'exact') flag.classList.add('fb-hit')
       head.append(title, flag)
       const settings = el('div', '', 'fb-settings')
-      const spec = s.draft
-        ? s.options.speculative?.toUpperCase() + ' ' + (s.options.draft_tokens ? '×' : '动态 ≤') + s.draft
-        : '无推测'
+      const spec = draftLabel(s)
       settings.textContent = [
         node.length ? e.gpu : null,
         s.mode === 'gpu' ? '全显存' : 'CPU 混推',
