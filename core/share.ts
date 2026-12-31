@@ -360,6 +360,13 @@ export function parseShare(input: string) {
 }
 export type SharedLaunch = NonNullable<ReturnType<typeof parseShare>>
 
+export function precisionLabel(s: SharedLaunch) {
+  const quant = models[s.id][1]
+  const compute = s.options.precision?.toUpperCase()
+  if (!compute || compute === 'AUTO' || compute === quant.toUpperCase()) return quant
+  return quant + ' · ' + compute
+}
+
 export function draftLabel(s: SharedLaunch, en = false) {
   const o = s.options
   if (!s.draft) return en ? 'Draft off' : '无推测'

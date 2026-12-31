@@ -2,7 +2,7 @@ import { draw, qrNotice, loadArtwork } from '../dist/render/canvas.js'
 import { parseReport } from '../dist/core/import.js'
 import { hardware, describe, fmt, markdown } from '../dist/render/text.js'
 import { scanShare } from '../dist/render/scan.js'
-import { draftLabel, models, parseShare, shareSummary, shareBase } from '../dist/core/share.js'
+import { draftLabel, models, parseShare, precisionLabel, shareSummary, shareBase } from '../dist/core/share.js'
 const $ = (s) => document.querySelector(s)
 $('#qr-notice').textContent = qrNotice
 let en = false,
@@ -164,7 +164,7 @@ function renderShare() {
   $('#code-panel').open = false
   $('#shared-code').value = s ? s.code : ''
   $('#badge').textContent = t('分享配置', 'SHARED SETUP')
-  $('#quant').textContent = s ? models[s.id][1] : ''
+  $('#quant').textContent = s ? precisionLabel(s) : ''
   document.title = landing && s
     ? models[s.id][0] + ' · FastLLM Hub'
     : t('FastLLM Bench · 本地推理速度图', 'FastLLM Bench · Local benchmarks')

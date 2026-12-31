@@ -27,6 +27,21 @@ test('project submissions and recalculate comparisons from counters', () => {
   assert.match(result.notes.join(' '), /显卡/)
 })
 
+test('FLH3 compares engine revisions independently of missing runtime metadata', () => {
+  const capture = read('fixtures/capture-v1.json')
+  capture.engine.build = {
+    engine: { version: '0.1.0', source: 'a'.repeat(40) },
+    draft_revision: 'b'.repeat(40),
+    model_revision: 'c'.repeat(40),
+  }
+  const [entry] = aggregate(catalog([reviewSubmission(submission(capture))]))
+  const result = compare(entry, capture)
+  assert.ok(result.notes.includes('Runtime 版本未核对'))
+  assert.ok(!result.notes.some((v) => v.includes('引擎')))
+  capture.engine.build.engine.source = 'd'.repeat(40)
+  assert.ok(compare(entry, capture).notes.includes('引擎构建不同'))
+})
+
 test('only approved records can enter a signed release, rollback and tampering rejected', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'bench-test-'))
   const db = queue(join(dir, 'db.sqlite')),

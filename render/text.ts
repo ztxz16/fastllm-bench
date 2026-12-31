@@ -1,4 +1,4 @@
-import { parseShare, shareBase } from '../core/share.js'
+import { draftLabel, parseShare, shareBase } from '../core/share.js'
 import type { BenchReport } from '../core/report.js'
 
 export const fmt = (n: number | null, d = 1) => (n === null ? '—' : n.toFixed(d))
@@ -16,7 +16,6 @@ export function hardware(r: BenchReport) {
 export function describe(r: BenchReport, en: boolean) {
   const c = r.config
   const shared = r.share_code && parseShare(r.share_code)
-  const adaptive = shared && shared.options.engine === 'fastmuse' && shared.draft && !shared.options.draft_tokens
   return [
     r.engine,
     c.mode,
@@ -25,11 +24,11 @@ export function describe(r: BenchReport, en: boolean) {
     'KV ' + c.kv,
     'CTX ' + c.context,
     '×' + c.slots,
-    c.speculative === 'off'
-      ? en
-        ? 'No draft'
-        : '无推测'
-      : c.speculative + (adaptive ? ' auto:' : ' ×') + c.draft,
+    shared
+      ? draftLabel(shared, en)
+      : c.speculative === 'off'
+        ? en ? 'No draft' : '无推测'
+        : c.speculative + ' ×' + c.draft,
     c.gpu_budget_mib ? 'GPU limit ' + fmt(c.gpu_budget_mib / 1024) + ' GiB' : null,
   ]
     .filter(Boolean)

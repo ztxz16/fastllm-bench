@@ -16,7 +16,8 @@ test('the two v1 formats agree with the original Hub report and hand-calculated 
     assert.equal(r.rounds[0].prefill, 81500)
     assert.equal(r.rounds[0].decode, 20)
     assert.deepEqual(r.median, { ttft: 10, decode: 100, hit: 1, prefill: null })
-    assert.match(markdown(r, true), /dflash2 auto:7/)
+    assert.match(markdown(r, true), /DFlash2 auto ≤ 7/)
+    assert.match(markdown(r, false), /DFlash2 动态 ≤ 7/)
     assert.ok(markdown(r, false).includes(shareBase + r.share_code))
   }
 })

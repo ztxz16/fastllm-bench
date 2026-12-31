@@ -10,7 +10,7 @@ import {
   readCatalog,
   search,
 } from '../dist/core/catalog.js'
-import { draftLabel, models, parseShare, shareCode } from '../dist/core/share.js'
+import { draftLabel, models, parseShare, precisionLabel, shareCode } from '../dist/core/share.js'
 const read = (name) => JSON.parse(readFileSync(name, 'utf8'))
 const base = read('fixtures/capture-v1.json')
 const built = readCatalog(read('.local/catalog/index.json'), false)
@@ -36,6 +36,11 @@ test('preserve model versions in searches and distinguish fixed and dynamic draf
   assert.equal(label({ threshold: '0' }), 'MTP 固定 × 3')
   assert.equal(label({ threshold: '0.2' }), 'MTP 阈值 0.2 ≤ 3')
   assert.equal(label({ engine: 'fastmuse', speculative: 'dflash2' }), 'DFlash2 固定 × 3')
+  const precision = (id, precision) => precisionLabel({ ...e.s, id, options: { precision } })
+  assert.equal(precision('fastq4', 'w4a4'), 'NVFP4 · W4A4')
+  assert.equal(precision('fastq4', 'w4a8'), 'NVFP4 · W4A8')
+  assert.equal(precision('fastq4-fp8', 'fp8'), 'FP8')
+  assert.equal(precision('fastq4', undefined), 'NVFP4')
 })
 test('search the distributed index without accepting a synthetic or stale row', () => {
   const entries = aggregate(built)
