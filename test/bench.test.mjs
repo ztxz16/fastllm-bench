@@ -112,6 +112,8 @@ test('offline document is self-contained, blocks network and includes the standa
   assert.match(html, /jsQR/)
   assert.match(html, /Apache License/)
   assert.match(html, /id="open-hub"/)
+  assert.match(html, /id="setup-art"/)
+  assert.doesNotMatch(html, /\/\* SETUP \*\//)
   assert.match(html, /id="scan-image"/)
   assert.doesNotMatch(html, /\/\* JSQR LICENSE \*\//)
 })

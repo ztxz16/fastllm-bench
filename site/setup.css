@@ -1,0 +1,147 @@
+/* The shared setup uses the speed card artwork. Keep the report editor light/dark aware. */
+#brand svg, #setup-art {display:none}
+#brand::before {
+  content:"";width:5px;height:24px;box-shadow:8px -5px #158476,-8px 5px #119885;
+  background:#128a7b;border-radius:2px;margin:0 11px
+}
+#budget {display:flex;flex-wrap:wrap;gap:24px;margin:18px 0 0}
+#budget>div {display:grid;gap:4px}
+#budget strong {font-size:22px;line-height:1.2;letter-spacing:-.035em}
+#budget span {font-size:13px;font-weight:500}
+#budget .unit {font-size:.58em;letter-spacing:0;margin-left:4px}
+#quant:not(:empty) {margin-top:5px;font-weight:600;letter-spacing:.01em}
+#shared #copied:empty {display:none}
+#code-panel {overflow-wrap:anywhere}
+#code-panel summary {width:fit-content}
+#shared .setup-actions .primary {text-decoration:none}
+.landing {
+  --surface:#091216;
+  --ink:#f4fbfd;
+  --mint:#66f5d2;
+  --line:#21333b;
+  --muted:#acbdc6;
+  max-width:1112px;padding:0 32px 32px;
+  color:var(--ink);background:#040a0e;
+  font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color-scheme:dark
+}
+.landing nav {height:82px;border:0;padding:0}
+.landing #brand {color:var(--ink);gap:7px;letter-spacing:-.025em;font-size:21px}
+.landing #brand svg {display:block;margin-left:-4px}
+.landing #brand::before {display:none}
+.landing #language {font-size:13px;font-weight:600;padding:6px 14px;border-radius:20px}
+.landing button {background:#102126;border-color:#31494f;color:var(--ink)}
+.landing button:hover {border-color:var(--mint);color:var(--mint)}
+.landing a,.landing summary {color:var(--mint);text-decoration:none}
+.landing a:hover,.landing summary:hover {color:#fff}
+.landing :focus-visible {outline:2px solid var(--mint);outline-offset:4px}
+.landing #shared {
+  max-width:none;isolation:isolate;margin:0;padding:0;
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  overflow:hidden
+}
+.landing .setup-head {
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(120deg,#040b0f,#0c2429);min-height:310px;
+  padding:48px 44px 28px
+}
+.landing #setup-art:not([hidden]) {
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 46%;z-index:-2
+}
+.landing .setup-head::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#02080b 0%,#02080bd6 32%,transparent 77%),
+             linear-gradient(0deg,var(--surface),transparent 42%)
+}
+.landing #badge {
+  display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.1em;
+  color:var(--mint);margin-bottom:15px
+}
+.landing #badge::before {
+  content:"";display:block;width:5px;height:15px;background:var(--mint);transform:skew(-19deg);
+  box-shadow:8px 0 #41bba8,16px 0 #2c7168;margin:0 17px 0 3px
+}
+.landing #shared-title {font-size:clamp(34px,4.2vw,56px);font-weight:780;letter-spacing:-.045em;line-height:1.11;text-wrap:balance;max-width:78%;text-shadow:0 2px 18px #02060a}
+.landing #quant {color:var(--mint);font-size:20px;letter-spacing:.015em;font-weight:650}
+.landing #shared-settings {margin-top:16px;color:#ecf6f8;font-size:16px;font-weight:550;white-space:pre-wrap}
+.landing .setup-title {text-shadow:0 1px 8px #03090e}
+.landing #shared p,.landing #shared small,.landing #budget span,.landing footer {color:var(--muted)}
+.landing #shared #shared-settings {color:#deeff1}
+.landing .setup-body {display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:40px;padding:4px 44px 20px}
+.landing #budget {
+  margin:0;background:none;display:grid;grid-template-columns:.78fr 1.24fr 1fr;
+  padding:20px 0;border-block:1px solid var(--line);gap:0;border-radius:0
+}
+#budget:empty,.landing #budget:empty {display:none}
+.landing #budget>div {gap:6px}
+.landing #budget>div+div {padding-left:clamp(16px,2.35vw,28px);border-left:1px solid var(--line)}
+.landing #budget strong {font-size:clamp(22px,2.75vw,32px);font-weight:720;white-space:nowrap}
+.landing #budget .unit {font-size:15px;color:var(--mint);font-weight:600}
+.landing #shared #estimate {font-size:13px;margin-top:12px}
+.landing #shared .bar {gap:10px}
+.landing #shared .bar>* {font:650 15px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:9px;min-height:46px}
+.landing #shared .bar [hidden] {display:none}
+.landing #shared .setup-actions {margin-top:23px}
+.landing #shared .setup-actions>* {flex:auto}
+.landing #shared .bar .primary {background:var(--mint);color:#041413;border-color:transparent;font-weight:720}
+.landing #shared .bar .primary:hover {background:#9effe6}
+.landing #shared #shared-help,.landing #shared #parameters {font-size:14px;line-height:1.65;margin-top:12px}
+.landing #shared #copied {color:var(--mint);font-size:14px}
+.landing #shared textarea {border-color:#35575b;color:#c3f9ec;font-size:13px;background:#051013}
+.landing #shared #code-panel {padding-top:14px;border-top:1px solid var(--line);margin-top:18px;font-size:14px}
+.landing #shared .install {
+  background:linear-gradient(130deg,#11262b, #0c181e);border:1px solid #244148;border-radius:15px;
+  padding:24px 26px;margin-top:0;align-self:start
+}
+.landing .install h3 {font-size:21px;letter-spacing:-.02em}
+.landing #shared .install .bar {margin:17px 0 12px}
+.landing #shared .install .bar a {margin:0;padding:0;font-size:14px;min-height:34px}
+.landing #shared .install .bar a[data-i=releases] {margin-right:6px;background:transparent;border:1px solid #5edac2;padding:9px 13px;color:var(--mint);min-height:43px}
+.landing #shared .install .bar a[data-i=releases]:hover {background:#1b393e}
+.landing #shared .install p {font-size:14px;line-height:1.75}
+.landing #shared .install small {font-size:13px;line-height:1.6}
+.landing #discuss,.landing #close-config {color:#a9c0cb;font-size:14px;margin:0 0 0 44px}
+.landing #close-config {margin:6px 0 24px 44px;color:var(--mint);text-decoration:none}
+.landing footer {font-size:13px;display:flex;justify-content:center;gap:6px;padding:22px 0 12px}
+.landing>details {margin:4px 0}
+.landing>details summary {color:#7c979e;font-size:12px;font-weight:400;text-align:center}
+@media (max-width:900px) {
+  .landing .setup-body {grid-template-columns:1fr;gap:24px}
+  .landing #shared .install {padding:22px}
+  .landing #shared-title {max-width:90%}
+}
+@media (max-width:620px) {
+  .landing {padding:0 0 22px;background:var(--surface)}
+  .landing nav {height:62px;padding:0 20px}
+  .landing #brand {font-size:19px}
+  .landing #brand svg {height:31px;width:31px}
+  .landing #shared {border:0;border-radius:0}
+  .landing #shared .setup-head {min-height:270px;padding:105px 20px 18px}
+  .landing #setup-art:not([hidden]) {height:230px;object-position:70% center}
+  .landing .setup-head::before {background:linear-gradient(180deg, var(--surface) 0%,transparent 19%,#05101450 31%,var(--surface) 224px),linear-gradient(90deg,#040b1088,transparent 75%)}
+  .landing #shared-title {font-size:clamp(28px,7.8vw,38px);max-width:100%}
+  .landing #badge {font-size:12px;margin-bottom:9px}
+  .landing #quant {font-size:16px}
+  .landing #shared #shared-settings {margin-top:11px;font-size:14px;white-space:normal}
+  .landing .setup-body {padding:0 20px 21px;gap:20px}
+  .landing #budget {padding:15px 0}
+  .landing #budget>div+div {padding-left:14px}
+  .landing #budget strong {font-size:clamp(19px,5.9vw,27px)}
+  .landing #budget .unit {font-size:12px}
+  .landing #budget span,.landing #shared #estimate {font-size:12px}
+  .landing #shared .setup-actions {margin-top:16px;flex-wrap:wrap}
+  .landing #shared .bar>* {font-size:14px;padding:10px 12px}
+  .landing #shared .setup-actions button {flex:1 1 auto}
+  .landing #shared #shared-help {margin-top:9px}
+  .landing #shared .install {padding:18px}
+  .landing .install h3 {font-size:18px}
+  .landing #shared .install .bar {margin:12px 0 8px}
+  .landing #discuss,.landing #close-config {margin-left:20px}
+}
+@media(max-width:360px) {
+  .landing #budget>div+div {padding-left:8px}
+  .landing #budget strong {font-size:17px}
+  .landing #budget .unit {font-size:11px;margin-left:2px}
+  .landing #shared .bar>* {padding:9px 7px}
+}

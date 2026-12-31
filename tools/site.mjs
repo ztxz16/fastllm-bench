@@ -33,6 +33,7 @@ async function page(name, target, define) {
   if (output.length !== 1) throw Error('Expected a standalone script')
   const script = output[0].code
   let html = readFileSync(name === 'app' ? 'site/index.html' : 'site/configs.html', 'utf8')
+    .replace('/* SETUP */', () => readFileSync('site/setup.css', 'utf8'))
     .replace('/* STYLE */', () => readFileSync('render/library.css', 'utf8'))
     .replace('/* JSQR LICENSE */', () => readFileSync('node_modules/jsqr/LICENSE', 'utf8').replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
   mkdirSync(dirname(target), { recursive: true })

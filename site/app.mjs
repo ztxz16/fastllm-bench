@@ -2,7 +2,7 @@ import { draw, qrNotice, loadArtwork } from '../dist/render/canvas.js'
 import { parseReport } from '../dist/core/import.js'
 import { hardware, describe, fmt, markdown } from '../dist/render/text.js'
 import { scanShare } from '../dist/render/scan.js'
-import { models, parseShare, shareSummary, shareBase } from '../dist/core/share.js'
+import { draftLabel, models, parseShare, shareSummary, shareBase } from '../dist/core/share.js'
 const $ = (s) => document.querySelector(s)
 $('#qr-notice').textContent = qrNotice
 let en = false,
@@ -21,16 +21,12 @@ const copy = {
   read: ['查看配置', 'View configuration'],
   more: ['查看参数与配置码', 'Parameters and code'],
   install: ['还没有 FastLLM Hub？', 'New to FastLLM Hub?'],
-  steps: [
-    '在电脑上选择与显卡匹配的安装包。Linux 绿色包解压后，在包内运行 ./fastllm-hub serve 17861，再回到此页。',
-    'Download a build for your GPU. On Linux, extract it, run ./fastllm-hub serve 17861 in that folder and return here.',
-  ],
   releases: ['获取 FastLLM Hub ↗', 'Get FastLLM Hub ↗'],
-  discuss: ['带上配置去测速专区讨论 ↗', 'Discuss this setup in the forum ↗'],
+  discuss: ['到测速专区讨论 ↗', 'Discuss in the forum ↗'],
   setup: ['如何选包和安装 ↗', 'Installation guide ↗'],
   after: [
-    '下载页会在新标签打开。保留此页，安装后回来核对。模型权重需另行下载，确认前不会运行。',
-    'Keep this page open while you install Hub in a new tab. Model weights are separate. Review your settings before starting.',
+    '安装和模型下载分开进行。核对配置并确认后才会启动。',
+    'Model weights are separate. Review your settings in Hub before starting.',
   ],
   back: ['识别另一张速度图', 'Scan another card'],
   online: ['生成扫码引导链接', 'Include setup link in QR'],
@@ -131,6 +127,7 @@ function table() {
 // Only default to setup links on the official site. Offline exports remain self-contained.
 const published = location.origin + location.pathname.replace(/index\.html$/, '') + '#' === shareBase
 $('#toggle-link').setAttribute('aria-pressed', String(published))
+const cardArt = CARD_ART
 let artwork
 let loadingArt
 function renderCard() {
@@ -138,7 +135,7 @@ function renderCard() {
   draw($('canvas'), active, en, !link.hidden && link.getAttribute('aria-pressed') === 'true', artwork)
   if (loadingArt) return
   $('#png').disabled = true
-  loadingArt = loadArtwork(CARD_ART).then((image) => {
+  loadingArt = loadArtwork(cardArt).then((image) => {
     artwork = image
     if (active) renderCard()
     $('#png').disabled = false
@@ -153,6 +150,11 @@ function renderShare() {
   const s = raw && parseShare(raw)
   const landing = !active && !!raw
   document.body.classList.toggle('landing', landing)
+  const art = $('#setup-art')
+  if (landing && s && !art.hasAttribute('src')) art.src = cardArt
+  art.hidden = !landing || !s
+  $('#brand span').textContent = landing ? 'FastLLM Hub' : 'FastLLM Bench'
+  $('#brand').href = landing ? 'https://fastllm.com.cn/hub' : 'https://fastllm.com.cn'
   $('#shared').hidden = !raw
   $('#shared-valid').hidden = !s
   $('#close-config').hidden = !landing
@@ -161,9 +163,13 @@ function renderShare() {
   $('#manual-copy').value = ''
   $('#code-panel').open = false
   $('#shared-code').value = s ? s.code : ''
-  $('#badge').textContent = t('FASTLLM HUB   /   分享配置', 'FASTLLM HUB   /   SHARED SETUP')
+  $('#badge').textContent = t('分享配置', 'SHARED SETUP')
+  $('#quant').textContent = s ? models[s.id][1] : ''
+  document.title = landing && s
+    ? models[s.id][0] + ' · FastLLM Hub'
+    : t('FastLLM Bench · 本地推理速度图', 'FastLLM Bench · Local benchmarks')
   $('#shared-title').textContent = s
-    ? models[s.id].slice(0, 2).join(' · ')
+    ? models[s.id][0]
     : t('配置码无效或版本不受支持', 'Invalid or unsupported configuration')
   const open = $('#open-hub')
   open.removeAttribute('href')
@@ -182,19 +188,34 @@ function renderShare() {
     s.mode === 'gpu' ? t('全显存', 'GPU') : t('混合推理', 'Hybrid'),
     t('上下文 ', 'Context ') + (ctx % 1024 ? ctx : ctx / 1024 + 'K'),
     t('并发 ', 'Concurrency ') + s.options.concurrency,
-    s.draft && s.options.speculative.toUpperCase() +
-      (s.options.draft_tokens ? ' × ' : t(' 动态 ≤ ', ' auto ≤ ')) + s.draft,
+    s.draft && draftLabel(s, en),
   ]
     .filter(Boolean)
     .join('   ·   ')
-  const gib = (n) => (n / 1024).toFixed(1) + ' GiB'
-  $('#budget').textContent = s.peak
-    ? t('分享方预计使用 ', 'Sender estimate · ') +
-      s.cards +
-      t(' 张显卡，每张显存 ', ' GPU(s) × ') +
-      gib(s.peak) +
-      (s.host ? t('，内存 ', ', RAM ') + gib(s.host) : '')
-    : t('请在电脑上的 Hub 检查显存和内存是否充足。', 'Check memory in Hub on your computer.')
+  const budget = $('#budget')
+  budget.replaceChildren()
+  const metric = (label, value, unit) => {
+    const item = document.createElement('div')
+    const name = document.createElement('span')
+    const amount = document.createElement('strong')
+    const suffix = document.createElement('span')
+    name.textContent = label
+    amount.textContent = value
+    suffix.textContent = unit
+    suffix.className = 'unit'
+    amount.append(suffix)
+    item.append(name, amount)
+    budget.append(item)
+  }
+  const gib = (mib) => (mib / 1024).toFixed(1)
+  if (s.peak) {
+    metric(t('显卡数量', 'GPU count'), s.cards, t('张', ''))
+    metric(t('每卡显存', 'VRAM / GPU'), gib(s.peak), 'GiB')
+    metric(t('主机内存', 'System RAM'), s.host ? gib(s.host) : '—', s.host ? 'GiB' : '')
+  }
+  $('#estimate').textContent = s.peak
+    ? t('以上为分享方预估，实际占用取决于你的设备。', 'Estimates from the sender. Usage varies by device.')
+    : t('在电脑上打开 Hub，检查显存和内存是否充足。', 'Check memory in Hub on your computer.')
   $('#parameters').textContent =
     shareSummary(s, en) + (s.revision ? ' · ' + s.revision : t(' · 权重版本未知', ' · Unknown weights'))
   open.hidden = mobile()
@@ -205,16 +226,22 @@ function renderShare() {
     discuss.href = '/forum/new?category=' + encodeURIComponent('测速专区') + '#' + s.code
     discuss.hidden = false
   }
-  $('#send-link').hidden = !canLink && !(mobile() && navigator.share)
+  const send = $('#send-link')
+  send.hidden = !canLink && !(mobile() && navigator.share)
+  send.classList.toggle('primary', mobile())
+  $('#copy-code').classList.toggle('primary', mobile() && send.hidden)
+  $('#steps').textContent = mobile()
+    ? t('请在电脑上按显卡型号选择安装包。保留分享链接，安装后可继续导入。', 'Choose a build for your GPU on your computer. Keep this link to import the setup after installation.')
+    : t('在运行模型的电脑上选择安装包。解压并启动 Hub 后，回到此页核对配置。', 'Choose a build for your GPU. Start Hub, then return here to review the setup.')
   $('#send-link').textContent =
     mobile() && navigator.share ? t('分享给电脑', 'Share to PC') : t('复制分享链接', 'Copy share link')
   $('#copy-code').textContent = t('复制配置码', 'Copy code')
   $('#shared-help').textContent = mobile()
     ? canLink
-      ? t('将链接发到电脑上打开，或在 Hub 模型库首页粘贴原图。', 'Open the link on your computer or paste the image into the Hub model library.')
+      ? t('将链接发到电脑，或在电脑上的 Hub 模型库直接粘贴速度图。', 'Open the link on your computer or paste the image into the Hub model library.')
       : t('将配置码发到电脑，在 Hub 模型库首页粘贴配置码或原图。', 'Send the code to your computer. Paste the code or image into the Hub model library.')
     : t(
-        '本机网页需先启动 Hub（端口 17861）。桌面端或其他端口可直接在模型库首页粘贴原图或配置码。',
+        '适用于本机 17861 端口。使用桌面端或其他端口时，在模型库粘贴速度图或配置码。',
         'Start the local Hub server on port 17861 first. For desktop or another port, paste the image or code into the model library.',
       )
 }
