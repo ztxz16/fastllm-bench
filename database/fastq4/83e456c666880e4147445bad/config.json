@@ -1,0 +1,23 @@
+{
+  "id": "fastq4",
+  "revision": "a2dcfef2996dde9b62aabec8a3b47b51151c967b",
+  "mode": "gpu",
+  "draft": 3,
+  "options": {
+    "engine": "fastq4",
+    "speculative": "mtp",
+    "prefix_cache": "on",
+    "memory": "strict",
+    "kv": "fp16",
+    "precision": "w4a8",
+    "engram": "cpu",
+    "context": 131072,
+    "concurrency": 1,
+    "chunk": 4096,
+    "draft_tokens": 3,
+    "gpu_mib": 0,
+    "host_mib": 0,
+    "resident": 0,
+    "threads": 0
+  }
+}

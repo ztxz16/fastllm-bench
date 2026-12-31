@@ -1,0 +1,47 @@
+{
+  "code": "FLH3-0.1.0~n2sRFXo4j9prL1GkFoZ1NuzzxeEq6t6dMxq43Mrb1ro5FTmw8AS5soYQBGLYz1qxHyuXmDMwYqyBsiB2rnzwWZVqExJ5b4tpkd5",
+  "date": "2026-12-31",
+  "gpus": [
+    {
+      "name": "NVIDIA RTX PRO 5000 72GB Blackwell",
+      "sm": 120,
+      "mib": 73415
+    }
+  ],
+  "origin": "capture",
+  "engineBuild": "0daf056e7fab15d7f8a8dd5a9ed2aa47d4bae611",
+  "runtime": "0.2.0",
+  "hub": "0.1.0",
+  "driver": "580.126.20",
+  "ram": 760870,
+  "timings": [
+    [
+      815,
+      0,
+      128,
+      157200,
+      448854
+    ],
+    [
+      815,
+      815,
+      128,
+      1501,
+      293699
+    ],
+    [
+      815,
+      815,
+      128,
+      1693,
+      293650
+    ],
+    [
+      815,
+      815,
+      128,
+      1480,
+      293637
+    ]
+  ]
+}

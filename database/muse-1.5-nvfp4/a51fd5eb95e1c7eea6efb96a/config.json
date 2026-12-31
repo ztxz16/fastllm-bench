@@ -1,0 +1,21 @@
+{
+  "id": "muse-1.5-nvfp4",
+  "revision": "6b92596b0c887d1377913b4f17f4d43718b14483",
+  "mode": "gpu",
+  "draft": 7,
+  "options": {
+    "engine": "fastmuse",
+    "speculative": "dflash2",
+    "prefix_cache": "on",
+    "memory": "strict",
+    "kv": "bf16",
+    "context": 131072,
+    "concurrency": 1,
+    "chunk": 4096,
+    "draft_tokens": 0,
+    "gpu_mib": 0,
+    "host_mib": 0,
+    "resident": 0,
+    "threads": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "fastnano",
+  "revision": "674001441fa9db7f09af4bd2f4df26de8f9fa5d9",
+  "mode": "gpu",
+  "draft": 3,
+  "options": {
+    "engine": "fastnano",
+    "speculative": "mtp",
+    "prefix_cache": "on",
+    "memory": "strict",
+    "context": 131072,
+    "concurrency": 1,
+    "chunk": 4096,
+    "draft_tokens": 3,
+    "gpu_mib": 0,
+    "host_mib": 0,
+    "resident": 0,
+    "threads": 0
+  }
+}

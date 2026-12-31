@@ -1,0 +1,21 @@
+{
+  "id": "fasthy4flash",
+  "revision": "12e42c7617bb392c74dfbabe5178c8d9f8e4bd88",
+  "mode": "hybrid",
+  "draft": 4,
+  "options": {
+    "engine": "fasthy4flash",
+    "speculative": "dfly",
+    "prefix_cache": "on",
+    "memory": "strict",
+    "kv": "bf16",
+    "context": 8192,
+    "concurrency": 1,
+    "chunk": 512,
+    "draft_tokens": 4,
+    "gpu_mib": 0,
+    "host_mib": 0,
+    "resident": 0,
+    "threads": 0
+  }
+}
