@@ -34,6 +34,7 @@ const files =
     : ['core/metrics.js']
 const contents = new Map(files.map((file) => [file, readFileSync('dist/' + file)]))
 if (mode === 'hub') {
+  contents.set('render/accelerator.webp', readFileSync('render/accelerator.webp'))
   contents.set('render/library.css', readFileSync('render/library.css'))
   contents.set('catalog.json', readFileSync('.local/catalog/index.json'))
   const constants = [

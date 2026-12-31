@@ -61,7 +61,10 @@ async function page(name, target, define) {
   publish(target, html)
   console.log(target)
 }
-await page('app', out, { CHALLENGE: JSON.stringify(data) })
+await page('app', out, {
+  CHALLENGE: JSON.stringify(data),
+  CARD_ART: JSON.stringify('data:image/webp;base64,' + readFileSync('render/accelerator.webp').toString('base64')),
+})
 await page('configs', resolve(dirname(out), 'configs/index.html'), {
   INDEX: readFileSync('.local/catalog/index.json', 'utf8'),
 })

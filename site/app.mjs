@@ -1,4 +1,4 @@
-import { draw, qrNotice } from '../dist/render/canvas.js'
+import { draw, qrNotice, loadArtwork } from '../dist/render/canvas.js'
 import { parseReport } from '../dist/core/import.js'
 import { hardware, describe, fmt, markdown } from '../dist/render/text.js'
 import { scanShare } from '../dist/render/scan.js'
@@ -128,8 +128,22 @@ function table() {
     ]),
   ]
 }
-// A file:// preview cannot safely send an installer link to another device.
+// Only default to setup links on the official site. Offline exports remain self-contained.
 const published = location.origin + location.pathname.replace(/index\.html$/, '') + '#' === shareBase
+$('#toggle-link').setAttribute('aria-pressed', String(published))
+let artwork
+let loadingArt
+function renderCard() {
+  const link = $('#toggle-link')
+  draw($('canvas'), active, en, !link.hidden && link.getAttribute('aria-pressed') === 'true', artwork)
+  if (loadingArt) return
+  $('#png').disabled = true
+  loadingArt = loadArtwork(CARD_ART).then((image) => {
+    artwork = image
+    if (active) renderCard()
+    $('#png').disabled = false
+  })
+}
 let reading = 0
 const mobile = () =>
   /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -317,8 +331,8 @@ function render() {
   $('#chart').hidden = !active
   if (active) {
     $('#toggle-link').hidden = !active.share_code || !parseShare(shareBase + active.share_code)
-    if (!published) $('#toggle-link').textContent = t('预览链接二维码（需部署）', 'Preview link QR (requires hosting)')
-    draw($('canvas'), active, en, !$('#toggle-link').hidden && $('#toggle-link').getAttribute('aria-pressed') === 'true')
+    if (!published) $('#toggle-link').textContent = t('使用官网引导二维码', 'Include setup link in QR')
+    renderCard()
     $('#title').textContent = active.model
     $('#summary').textContent = describe(active, en)
   }
